@@ -1,8 +1,10 @@
 {
-  "source": "evaluation/released_daily/released_daily_benchmark.json",
-  "source_sha256": "adff1baa1dbc38a6b443cfdd436cd7d4893c04241355c9eaf5004f439ce469a4",
+  "source": "evaluation/deepmind_daily/period_comparison.json",
+  "source_sha256": "0aef2eb8b5f808e5100cbbe132af3dc3e5d2de6fefe7d92d916190049cdf25cb",
   "chart": "evaluation/released_daily/model_1_2_benchmark.png",
-  "chart_sha256": "a1aec843491af2c81c587410de9d9a478a7aae75c4b79ee4b95d2fd18ef9b2de",
+  "chart_sha256": "ef201e3187496b476bef0281f854ac5d5e6f3143e7e2152d3f9795e3b20ccc1f",
+  "period": "total",
+  "period_definition": "All 1,473 frozen daily starts",
   "metrics": [
     "pressure_JMA_hpa",
     "mean_track_error_km",
@@ -21,7 +23,7 @@
     },
     "direction_error_deg": {
       "1.1": 51.58419207122625,
-      "1.2": 34.95994745459279,
+      "1.2": 34.959947454592786,
       "deepmind": 39.76380497312257
     }
   },
