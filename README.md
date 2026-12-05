@@ -38,7 +38,7 @@ Forecasts of storms that reached 940 hPa or deeper, none in the training data. T
 | Dolphin · 29 Jul 2026 00 UTC | 915 hPa | 80 km | 49 km | 8.5 hPa | [MP4](docs/trackformer_1_3_dolphin.mp4) |
 | Nanmadol · 13 Sep 2022 00 UTC | 910 hPa | 102 km | 85 km | 9.6 hPa | [MP4](docs/trackformer_1_3_nanmadol.mp4) |
 | Ragasa · 18 Sep 2025 00 UTC | 905 hPa | 117 km | 205 km | 9.9 hPa | [MP4](docs/trackformer_1_3_ragasa.mp4) |
-| Guchol · 7 Jun 2023 00 UTC (960 hPa; best route of 422 forecasts) | 960 hPa | 37 km | 135 km | 5.5 hPa | [MP4](docs/trackformer_1_3_guchol.mp4) |
+| Guchol · 7 Jun 2023 00 UTC (weaker storm; best route of 422 forecasts) | 960 hPa | 37 km | 135 km | 5.5 hPa | [MP4](docs/trackformer_1_3_guchol.mp4) |
 
 | | |
 | --- | --- |
