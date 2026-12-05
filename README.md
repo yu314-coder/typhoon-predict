@@ -22,11 +22,28 @@ An open-source weather-research model that runs on an ordinary home computer. Fr
 
 **[Model guide: inputs, outputs, how to run](models/trackformer_1_3/README.md)** · [Live forecasts](https://trackformer-weather-lab.euler-yu.workers.dev/live) · [TrackFormer 1.2 (previous release)](#trackformer-12--previous-release)
 
-## See the forecast: Typhoon Guchol (2023)
+## See the forecast: Typhoon Sinlaku (2026)
 
-[![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Guchol](docs/trackformer_1_3_guchol.gif)](docs/trackformer_1_3_guchol.mp4)
+[![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Sinlaku](docs/trackformer_1_3_sinlaku.gif)](docs/trackformer_1_3_sinlaku.mp4)
 
-[Watch MP4](docs/trackformer_1_3_guchol.mp4) · issued 7 June 2023, 00 UTC · one run, no ensemble. Mean route error over the five days 37 km (NOAA GFS: 135 km), never more than 70 km and 6 km at +120 h, through the storm's turn to the north-east; central pressure error 5.5 hPa. This is the best of the 422 complete five-day forecasts scored for storms of 2022–2026 (none in the training data), not a typical case: the average is in the table below.
+[Watch MP4](docs/trackformer_1_3_sinlaku.mp4) · issued 11 April 2026, 00 UTC · one run, no ensemble. Sinlaku deepened to 896 hPa. Mean route error over the five days 50 km (NOAA GFS: 216 km); central pressure error 10.7 hPa, with the deepest point forecast at 921 hPa.
+
+### More strong typhoons
+
+Forecasts of storms that reached 940 hPa or deeper, none in the training data. These are chosen good cases, not typical ones: the average over all storms is in the results table below.
+
+| Typhoon · issue time | Deepest observed | Route error, 5-day mean | NOAA GFS route | Central pressure error | Video |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Sinlaku · 11 Apr 2026 00 UTC | 896 hPa | 50 km | 216 km | 10.7 hPa | [MP4](docs/trackformer_1_3_sinlaku.mp4) |
+| Dolphin · 29 Jul 2026 00 UTC | 915 hPa | 80 km | 49 km | 8.5 hPa | [MP4](docs/trackformer_1_3_dolphin.mp4) |
+| Nanmadol · 13 Sep 2022 00 UTC | 910 hPa | 102 km | 85 km | 9.6 hPa | [MP4](docs/trackformer_1_3_nanmadol.mp4) |
+| Ragasa · 18 Sep 2025 00 UTC | 905 hPa | 117 km | 205 km | 9.9 hPa | [MP4](docs/trackformer_1_3_ragasa.mp4) |
+| Guchol · 7 Jun 2023 00 UTC (960 hPa; best route of 422 forecasts) | 960 hPa | 37 km | 135 km | 5.5 hPa | [MP4](docs/trackformer_1_3_guchol.mp4) |
+
+| | |
+| --- | --- |
+| [![Ragasa 2025](docs/trackformer_1_3_ragasa.gif)](docs/trackformer_1_3_ragasa.mp4) | [![Dolphin 2026](docs/trackformer_1_3_dolphin.gif)](docs/trackformer_1_3_dolphin.mp4) |
+| [![Nanmadol 2022](docs/trackformer_1_3_nanmadol.gif)](docs/trackformer_1_3_nanmadol.mp4) | [![Guchol 2023](docs/trackformer_1_3_guchol.gif)](docs/trackformer_1_3_guchol.mp4) |
 
 ## What it forecasts
 
