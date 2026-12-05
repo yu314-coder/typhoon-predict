@@ -16,19 +16,73 @@ tags:
   - reproducible-research
 ---
 
-# TrackFormer 1.2 — pressure maps and typhoon forecasts
+# TrackFormer 1.3 — global weather and typhoon forecasts
 
-An open-source weather-research model designed to run on an ordinary home computer. It evolves Western Pacific pressure and winds every six hours, then reads the typhoon track and central pressure from the same moving pressure core through +120 h.
+An open-source weather-research model that runs on an ordinary home computer. From the current weather alone it forecasts the whole globe every six hours to +120 h: pressure and wind maps, ground wind and temperature, and, for the Western Pacific, typhoon routes, central pressure, fine temperature and rain. A full forecast takes about 20 seconds on a laptop CPU.
 
-**[Complete training manual · PDF](docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** · [Model input/output guide](models/trackformer_1_2_field/README.md) · [Reference and protocols](docs/REFERENCE.md) · [Live / History](https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site/live)
+**[Model guide: inputs, outputs, how to run](models/trackformer_1_3/README.md)** · [Live forecasts](https://trackformer-weather-lab.euler-yu.workers.dev/live) · [TrackFormer 1.2 (previous release)](#trackformer-12--previous-release)
 
-## See the forecast: Mangkhut (2018)
+## See the forecast: Typhoon Champi (2026)
+
+[![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Champi](docs/trackformer_1_3_champi.gif)](docs/trackformer_1_3_champi.mp4)
+
+[Watch MP4](docs/trackformer_1_3_champi.mp4) · issued 19 October 2026, 00 UTC · one run, no ensemble. Mean route error over the five days 140 km (NOAA GFS: 140 km), central pressure error 10.5 hPa. This is a selected example and better than the average case below.
+
+## What it forecasts
+
+![Sea-level pressure, ground wind, fine temperature and rain from one TrackFormer 1.3 forecast](docs/trackformer_1_3_products.png)
+
+| Part | Area and grid |
+| --- | --- |
+| Pressure, temperature and wind maps (20 fields, surface to 200 hPa) | globe, 2.5° |
+| 10 m wind and 2 m temperature | globe, 1° |
+| 2 m temperature, fine | 0–60°N, 100–180°E, 0.25° |
+| Typhoon route and central pressure | 0–60°N, 100–180°E |
+| Rain: expected amount, chances, 8 sampled maps | 0–60°N, 100–180°E, 0.5° |
+
+Every input is a weather analysis valid at or before the issue time (NOAA GFS current-weather files in live use), plus the agency-analysed central pressure of a named storm at issue time. No forecast of any other model is an input.
+
+## Results
+
+![TrackFormer 1.3, 1.2, 1.1 and NOAA GFS on the released daily typhoon benchmark, storms from 2024 on](docs/trackformer_1_3_benchmark.png)
+
+Released daily typhoon benchmark, storms from 2024 on (seen by no model in training); the same forecasts for every model in a row, averaged over leads, then forecasts, then storms.
+
+| Lower is better | TrackFormer 1.3 | TrackFormer 1.2 | TrackFormer 1.1 | NOAA GFS |
+| --- | ---: | ---: | ---: | ---: |
+| Track error, mean +6 to +120 h · 123 forecasts, 37 storms | 318 km | 475 km | 911 km | 272 km |
+| Track error at +120 h | 777 km | 1,059 km | 1,842 km | 751 km |
+| Direction error of 6-hour motion | 24.7° | 33.8° | 52.9° | 28.6° |
+| Central pressure error · 117 forecasts, 35 storms | 10.6 hPa | 13.4 hPa | — | 8.6 hPa |
+| Pressure map error, West Pacific box | 1.29 hPa | 2.65 hPa | — | — |
+
+1.3 cuts the 1.2 track error by a third and halves its pressure-map error. The operational NOAA GFS forecast, shown for comparison only, is still ahead on track and central pressure. 1.3 produced a route for 1,288 of the benchmark's 1,473 forecasts. Its 223 km on the 1980–1999 storms is not a test, because those years are in its training data. [All numbers](models/trackformer_1_3/manifest.json) · [limits](models/trackformer_1_3/README.md#limits).
+
+## Run a 1.3 forecast
+
+```bash
+cd models/trackformer_1_3
+python -m pip install -r requirements.txt
+python predict.py example/analyses_20261205T00Z.npz forecast.npz
+python predict_rain.py forecast.npz example/rain_inputs_20261205T00Z.npz rain.npz
+python predict_storm.py example/storm_inputs_champi_20261019T00Z.npz example/fixes_champi_20261019T00Z.json routes.json
+```
+
+The weights (107 MB) are in `models/trackformer_1_3/weights/`, stored with Git LFS (run `git lfs pull` after cloning); main file SHA-256 `d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6`. The example outputs equal the project's own live forecast for that cycle exactly. To forecast another date, fill the input files described in the [model guide](models/trackformer_1_3/README.md#input-files) from the GFS hour-zero files of that cycle.
+
+# TrackFormer 1.2 — previous release
+
+TrackFormer 1.2 evolves Western Pacific pressure and winds every six hours, then reads the typhoon track and central pressure from the same moving pressure core through +120 h.
+
+**[Complete training manual · PDF](docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** · [Model input/output guide](models/trackformer_1_2_field/README.md) · [Reference and protocols](docs/REFERENCE.md)
+
+### See the 1.2 forecast: Mangkhut (2018)
 
 [![Trackformer 1.2 Mangkhut pressure and route forecast](docs/trackformer_1_2_mangkhut.gif)](https://huggingface.co/euler314/typhoon-predict/resolve/87a6e366b42bb4cc0edc95d2c50c55fca21a2c93/docs/trackformer_1_2_mangkhut.mp4)
 
 [Watch MP4](https://huggingface.co/euler314/typhoon-predict/resolve/87a6e366b42bb4cc0edc95d2c50c55fca21a2c93/docs/trackformer_1_2_mangkhut.mp4) · 11 September 2018, 00 UTC · 50-member input-perturbation mean. This selected retrospective example illustrates the model, not typical or unseen-case skill.
 
-## Results in the research report
+### 1.2 results in the research report
 
 Completed **1,473 daily starts / 270 storms**, all twenty +6 to +120 h leads. Comparator: **DeepMind WeatherNext Cyclones Mini <2024**, native 1°, one member, software v0.3.0. TrackFormer uses the same weights with 50 perturbed historical-input runs. This is a development comparison, not equal-compute or certified untouched-holdout evaluation.
 
@@ -41,7 +95,7 @@ Completed **1,473 daily starts / 270 storms**, all twenty +6 to +120 h leads. Co
 
 Pressure uses **134 starts / 40 storms / 2,637 common valid records**, a subset of the same 270 storms. This does not imply the other storms lack observations. Errors are averaged within starts, then within storms, then equally across storms. For the strict 2025–2026 subset, **Mini is better on track: 258.7 km versus 469.4 km**, 61 starts / 18 storms. Historical overlap and unequal inputs/member counts limit interpretation. [Full results and period breakdowns](docs/REFERENCE.md#docs-deepmind-daily-benchmark-md) · [Machine-readable scores](evaluation/deepmind_daily/benchmark.json).
 
-## Run a forecast
+### Run a 1.2 forecast
 
 Prepare a causal input packet using the [model guide](models/trackformer_1_2_field/README.md), then run from the repository root:
 
@@ -57,13 +111,13 @@ Download [weights.pt](https://huggingface.co/euler314/typhoon-predict/resolve/ma
 
 Inference-weight SHA-256: `db49f36e85a3766defc4c172746897a1f783705d1ce8e6f9dfb8e87ae1d902cb`.
 
-## How the forecast is connected
+### How the 1.2 forecast is connected
 
 ![Released model architecture](docs/trackformer_1_2_architecture.svg)
 
 Nine historical weather analyses initialize a basin state and a moving pressure core. Both evolve during the six-hour rollout; the reported position and central pressure are read from the same core. Exported arrays retain the matching coordinates and support masks.
 
-## Train and inspect
+### Train and inspect 1.2
 
 The **[single 106-page PDF](docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** contains the complete available data process, architecture, active losses, sampler, optimizer, curriculum, validation, checkpoint/resume behavior, records and reproduction commands, plus 40 original text-source/provenance files and an embedded exact-source ZIP.
 
@@ -75,11 +129,12 @@ The selected report checkpoint is epoch 4; epoch 2 has the minimum saved validat
 
 | Location | Contents |
 | --- | --- |
-| `models/trackformer_1_2_field/` | Inference architecture, loader and pressure-map tools |
+| `models/trackformer_1_3/` | TrackFormer 1.3: run scripts, weights, example inputs, model guide |
+| `models/trackformer_1_2_field/` | TrackFormer 1.2: inference architecture, loader and pressure-map tools |
 | `training/trackformer_1_2/` | Original trainer, data utilities, configuration, asset hashes and tests |
 | `evaluation/` | Saved scores, support, audits and provenance |
 | `release_tools/` | Export, benchmark, plotting and publication utilities |
-| `docs/` | Training PDF, one reference document, figures and one archived documentation snapshot |
+| `docs/` | 1.3 showcase pictures and video, 1.2 training PDF, one reference document, figures and one archived documentation snapshot |
 
 ## Open access and contribution
 
@@ -89,4 +144,4 @@ Fork the repository or submit an issue/pull request with the exact model/data re
 
 ## Scope and limits
 
-This is a research release, not an operational warning service. The approximately 20 km core is learned reconstruction, not new native observations. Released 1.2 has no rainfall head or humidity input; auxiliary wind and pressure-derived radius diagnostics are not validated agency-equivalent surface-wind forecasts. Follow official warnings for safety-critical decisions.
+This is a research release, not an operational warning service. TrackFormer 1.3's limits are listed in its [model guide](models/trackformer_1_3/README.md#limits). For 1.2: the approximately 20 km core is learned reconstruction, not new native observations. Released 1.2 has no rainfall head or humidity input; auxiliary wind and pressure-derived radius diagnostics are not validated agency-equivalent surface-wind forecasts. Follow official warnings for safety-critical decisions.

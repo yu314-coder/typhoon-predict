@@ -1,0 +1,765 @@
+{
+  "version": "TrackFormer 1.3.71 = the 1.3.65 design completed: frozen 1.3.65 background (its last background epoch) + three fresh storm heads trained for all three epochs - inference copy for issue times after the ERA5 2.5 degree tree",
+  "storm_class_weight": 1.0,
+  "sst_dir": "data/era5_sst_storm_times",
+  "sst_sha256": "401afd1e6740cf70184f0a0e757dcd5db5bc449ada5f7edd432190347c328f96",
+  "fine_wind10m_dir": "data/era5_fine_wind10m_era5_labels",
+  "fine_wind10m_sha256": "07d023dd1960630557545d3a582eab49bc5e1473c872fe50d4cb7ca2ee1e3922",
+  "validation_1359_route_km_6_24_72_120": [
+    57.5,
+    132.5,
+    409.1,
+    841.2
+  ],
+  "live_inputs": "Everything the model reads at a real issue time comes from public NOAA files with no account: nine 6-hourly GFS analyses (0-hour fields) of the last 48 h for the 2.5 degree maps, and from the newest one the 0.25 degree sea-level pressure and 10 m wind, the sea-surface temperature (TMP:surface over sea) and the 1 degree winds at 850/700/500/300/200 hPa (bucket noaa-gfs-bdp-pds, gfs.tHHz.pgrb2.0p25.f000, about 3.5 h after the analysis time). Fixed geography and the calendar are local. No satellite imagery, no delayed product.",
+  "fine_wind_dir": "data/era5_wind_1deg",
+  "fine_wind_sha256": "dc0b2ca8f9ca09f9044a6b79347fa02f124581b81a0a4f0b4ca8c4a51f324414",
+  "probes": {
+    "start_centre_small_map_all_training_lows": {
+      "train_lows": 26685,
+      "validation_lows": 1148,
+      "coarse_km": 98.02264404296875,
+      "pressure_minimum": {
+        "mean_km": 48.60466384887695,
+        "median_km": 34.90856170654297,
+        "share_within_30km": 0.42247386759581884
+      },
+      "calm_point_near_pressure_minimum": {
+        "mean_km": 65.03839874267578,
+        "median_km": 44.32798385620117,
+        "share_within_30km": 0.3327526132404181
+      },
+      "both_small": {
+        "mean_km": 39.21793746948242,
+        "median_km": 30.126235961914062,
+        "share_within_30km": 0.4991289198606272
+      }
+    },
+    "v1_stopped": {
+      "stopped": true,
+      "by": "assistant, in background epoch 1 at update ~135 of 3621",
+      "reason": "10 s per update (1.3.51 background: 4.3 s) because the process held 20 GB on a 24 GB machine and swapped. No checkpoint exists. Relaunched as v2 with the fine pressure read from disk on demand.",
+      "stopped_utc": "2026-11-21T08:24:08Z"
+    },
+    "start_centre": {
+      "train_lows": 7105,
+      "validation_lows": 1148,
+      "coarse_km": 98.02264404296875,
+      "pressure_minimum": {
+        "mean_km": 48.60466384887695,
+        "median_km": 34.90856170654297,
+        "share_within_30km": 0.42247386759581884
+      },
+      "calm_point_near_pressure_minimum": {
+        "mean_km": 65.03839874267578,
+        "median_km": 44.32798385620117,
+        "share_within_30km": 0.3327526132404181
+      },
+      "slp": {
+        "mean_km": 47.12253952026367,
+        "median_km": 35.67555618286133,
+        "share_within_30km": 0.4137630662020906
+      },
+      "slp_map": {
+        "mean_km": 45.04618835449219,
+        "median_km": 31.83548927307129,
+        "share_within_30km": 0.47560975609756095
+      },
+      "wind_map": {
+        "mean_km": 43.010581970214844,
+        "median_km": 33.103614807128906,
+        "share_within_30km": 0.445993031358885
+      },
+      "both_map": {
+        "mean_km": 42.36885452270508,
+        "median_km": 32.10083770751953,
+        "share_within_30km": 0.4564459930313589
+      }
+    },
+    "fine_flow": {
+      "train_lows": 7551,
+      "validation_lows": 955,
+      "past motion only": {
+        "6h": 67.6,
+        "24h": 297.3,
+        "48h": 613.2
+      },
+      "coarse": {
+        "6h": 56.3,
+        "24h": 247.5,
+        "48h": 556.3
+      },
+      "fine": {
+        "6h": 46.8,
+        "24h": 203.8,
+        "48h": 483.1
+      },
+      "both": {
+        "6h": 46.3,
+        "24h": 201.8,
+        "48h": 480.1
+      },
+      "coarse + past": {
+        "6h": 53.5,
+        "24h": 240.0,
+        "48h": 540.4
+      },
+      "fine + past": {
+        "6h": 46.1,
+        "24h": 201.8,
+        "48h": 478.6
+      },
+      "both + past": {
+        "6h": 45.6,
+        "24h": 200.1,
+        "48h": 476.0
+      },
+      "no motion forecast (displacement = 0)": {
+        "6h": 121.7,
+        "24h": 486.9,
+        "48h": 962.3
+      }
+    },
+    "satellite_core_window_not_used": {
+      "train_lows": 26680,
+      "validation_lows": 1148,
+      "slp": {
+        "centre_mean_km": 46.55898666381836,
+        "centre_median_km": 35.140525817871094,
+        "share_within_30km": 0.4268292682926829,
+        "depth_mae_hPa": 9.642358779907227,
+        "depth_mae_deep_hPa": 18.236783981323242,
+        "depth_bias_deep_hPa": -8.979766845703125
+      },
+      "slp+core": {
+        "centre_mean_km": 42.572044372558594,
+        "centre_median_km": 32.610816955566406,
+        "share_within_30km": 0.460801393728223,
+        "depth_mae_hPa": 8.462116241455078,
+        "depth_mae_deep_hPa": 14.146783828735352,
+        "depth_bias_deep_hPa": -2.728900194168091
+      }
+    },
+    "true_field_oracle_1360_head": {
+      "forecast": [
+        54.1,
+        132.3,
+        389.0,
+        808.1
+      ],
+      "true_fields": [
+        54.1,
+        127.0,
+        301.4,
+        580.7
+      ],
+      "forecast_stepwise_only": [
+        54.2,
+        133.8,
+        393.5,
+        803.6
+      ],
+      "true_fields_stepwise_only": [
+        54.2,
+        128.4,
+        288.1,
+        493.5
+      ]
+    },
+    "era5_tree_check_against_ncep": {
+      "slp_mean_diff_hPa": -0.06823282688856125,
+      "slp_rms_diff_hPa": 1.3042627573013306,
+      "slp_correlation": 0.9872389194019879,
+      "box_channel_rms_diff": {
+        "hgt500": 11.760605812072754,
+        "uwnd850": 2.353339195251465,
+        "vwnd850": 2.217789888381958,
+        "uwnd500": 2.9552042484283447,
+        "vwnd500": 2.7407443523406982,
+        "uwnd200": 3.1138663291931152,
+        "vwnd200": 3.0889549255371094
+      },
+      "box_channel_correlation": {
+        "hgt500": 0.9989948296369284,
+        "uwnd850": 0.9485911781926633,
+        "vwnd850": 0.909832786070614,
+        "uwnd500": 0.9743847294544151,
+        "vwnd500": 0.9318247453577925,
+        "uwnd200": 0.9905760731624582,
+        "vwnd200": 0.9596087754610535
+      }
+    },
+    "fine_pressure_coverage_of_labelled_train_validation_issues": [
+      1.0,
+      1.0
+    ],
+    "detection_1360": {
+      "1000 hPa or weaker": {
+        "points": 278,
+        "found_share": 0.903,
+        "recognised_share_of_all_points": 0.41,
+        "recognised_share_of_found": 0.454,
+        "coarse_low_km_mean_median": [
+          123.9,
+          111.3
+        ],
+        "start_km_mean_median": [
+          56.4,
+          49.2
+        ]
+      },
+      "990-999": {
+        "points": 255,
+        "found_share": 0.984,
+        "recognised_share_of_all_points": 0.729,
+        "recognised_share_of_found": 0.741,
+        "coarse_low_km_mean_median": [
+          93.4,
+          79.4
+        ],
+        "start_km_mean_median": [
+          44.4,
+          36.9
+        ]
+      },
+      "970-989": {
+        "points": 229,
+        "found_share": 0.996,
+        "recognised_share_of_all_points": 0.821,
+        "recognised_share_of_found": 0.825,
+        "coarse_low_km_mean_median": [
+          83.4,
+          75.0
+        ],
+        "start_km_mean_median": [
+          32.0,
+          28.2
+        ]
+      },
+      "below 970": {
+        "points": 195,
+        "found_share": 0.99,
+        "recognised_share_of_all_points": 0.964,
+        "recognised_share_of_found": 0.974,
+        "coarse_low_km_mean_median": [
+          76.7,
+          60.9
+        ],
+        "start_km_mean_median": [
+          23.4,
+          21.0
+        ]
+      },
+      "pressure unknown": {
+        "points": 235,
+        "found_share": 0.957,
+        "recognised_share_of_all_points": 0.213,
+        "recognised_share_of_found": 0.222,
+        "coarse_low_km_mean_median": [
+          107.5,
+          96.0
+        ],
+        "start_km_mean_median": [
+          52.6,
+          42.4
+        ]
+      },
+      "ALL": {
+        "points": 1192,
+        "found_share": 0.963,
+        "recognised_share_of_all_points": 0.609,
+        "recognised_share_of_found": 0.632,
+        "coarse_low_km_mean_median": [
+          98.0,
+          84.5
+        ],
+        "start_km_mean_median": [
+          42.6,
+          34.4
+        ]
+      },
+      "lows_called_storm": {
+        "with_a_storm_within_300km": 738,
+        "without": 121,
+        "frames_run": 907,
+        "note": "frames run = those with fine pressure on disk (a storm-labelled low exists); storm-free times are not included, so this understates false alarms"
+      },
+      "threshold_curve": {
+        "0.1": {
+          "recall": 0.818,
+          "precision": 0.511,
+          "called": 1836
+        },
+        "0.2": {
+          "recall": 0.767,
+          "precision": 0.665,
+          "called": 1324
+        },
+        "0.3": {
+          "recall": 0.723,
+          "precision": 0.742,
+          "called": 1119
+        },
+        "0.4": {
+          "recall": 0.676,
+          "precision": 0.805,
+          "called": 964
+        },
+        "0.5": {
+          "recall": 0.632,
+          "precision": 0.845,
+          "called": 859
+        },
+        "0.6": {
+          "recall": 0.571,
+          "precision": 0.886,
+          "called": 739
+        }
+      },
+      "storm_lows": 1148,
+      "other_lows": 20620
+    },
+    "intensity_reader_6h": {
+      "validation_lows": 916,
+      "train_lows": 9073,
+      "storm_head_1360_at_6h": {
+        "mae": 11.73,
+        "bias": 3.46,
+        "0-10": {
+          "n": 457,
+          "mae": 8.7,
+          "bias": 7.9
+        },
+        "10-25": {
+          "n": 232,
+          "mae": 11.7,
+          "bias": 7.8
+        },
+        "25-45": {
+          "n": 116,
+          "mae": 11.9,
+          "bias": 2.7
+        },
+        "45-200": {
+          "n": 111,
+          "mae": 24.4,
+          "bias": -23.0
+        }
+      },
+      "fine": {
+        "mae": 9.67,
+        "bias": 2.51,
+        "0-10": {
+          "n": 457,
+          "mae": 6.6,
+          "bias": 6.0
+        },
+        "10-25": {
+          "n": 232,
+          "mae": 9.7,
+          "bias": 5.7
+        },
+        "25-45": {
+          "n": 116,
+          "mae": 11.9,
+          "bias": 2.0
+        },
+        "45-200": {
+          "n": 111,
+          "mae": 20.0,
+          "bias": -17.9
+        }
+      },
+      "fine_hand": {
+        "mae": 9.8,
+        "bias": 2.92,
+        "0-10": {
+          "n": 457,
+          "mae": 6.7,
+          "bias": 5.9
+        },
+        "10-25": {
+          "n": 232,
+          "mae": 10.0,
+          "bias": 6.3
+        },
+        "25-45": {
+          "n": 116,
+          "mae": 11.9,
+          "bias": 2.9
+        },
+        "45-200": {
+          "n": 111,
+          "mae": 19.9,
+          "bias": -16.7
+        }
+      },
+      "all": {
+        "mae": 9.15,
+        "bias": 2.91,
+        "0-10": {
+          "n": 457,
+          "mae": 5.5,
+          "bias": 4.7
+        },
+        "10-25": {
+          "n": 232,
+          "mae": 10.1,
+          "bias": 7.0
+        },
+        "25-45": {
+          "n": 116,
+          "mae": 12.4,
+          "bias": 4.3
+        },
+        "45-200": {
+          "n": 111,
+          "mae": 18.7,
+          "bias": -14.5
+        }
+      }
+    },
+    "intensity_reader_24h_with_history_and_weighting": {
+      "validation_lows": 773,
+      "train_lows": 7750,
+      "lead_h": 24,
+      "storm_head_1360": {
+        "mae": 12.34,
+        "bias": 2.32,
+        "0-10": {
+          "n": 356,
+          "mae": 9.5,
+          "bias": 8.3
+        },
+        "10-25": {
+          "n": 196,
+          "mae": 11.5,
+          "bias": 5.9
+        },
+        "25-45": {
+          "n": 112,
+          "mae": 13.0,
+          "bias": -0.0
+        },
+        "45-200": {
+          "n": 109,
+          "mae": 22.3,
+          "bias": -21.4
+        }
+      },
+      "all": {
+        "mae": 10.49,
+        "bias": 3.17,
+        "0-10": {
+          "n": 356,
+          "mae": 7.1,
+          "bias": 6.3
+        },
+        "10-25": {
+          "n": 196,
+          "mae": 11.1,
+          "bias": 6.2
+        },
+        "25-45": {
+          "n": 112,
+          "mae": 14.1,
+          "bias": 3.7
+        },
+        "45-200": {
+          "n": 109,
+          "mae": 16.7,
+          "bias": -12.9
+        }
+      },
+      "all_hist": {
+        "mae": 10.22,
+        "bias": 2.98,
+        "0-10": {
+          "n": 356,
+          "mae": 7.1,
+          "bias": 6.1
+        },
+        "10-25": {
+          "n": 196,
+          "mae": 10.7,
+          "bias": 5.3
+        },
+        "25-45": {
+          "n": 112,
+          "mae": 14.2,
+          "bias": 3.7
+        },
+        "45-200": {
+          "n": 109,
+          "mae": 15.5,
+          "bias": -12.1
+        }
+      },
+      "all_hist_w": {
+        "mae": 11.41,
+        "bias": 5.78,
+        "0-10": {
+          "n": 356,
+          "mae": 8.5,
+          "bias": 7.9
+        },
+        "10-25": {
+          "n": 196,
+          "mae": 13.1,
+          "bias": 9.6
+        },
+        "25-45": {
+          "n": 112,
+          "mae": 14.6,
+          "bias": 7.2
+        },
+        "45-200": {
+          "n": 109,
+          "mae": 14.4,
+          "bias": -9.6
+        }
+      }
+    },
+    "intensity_reader_72h": {
+      "validation_lows": 463,
+      "train_lows": 4596,
+      "lead_h": 72,
+      "storm_head_1360": {
+        "mae": 14.69,
+        "bias": 2.88,
+        "0-10": {
+          "n": 211,
+          "mae": 13.8,
+          "bias": 12.7
+        },
+        "10-25": {
+          "n": 103,
+          "mae": 13.1,
+          "bias": 4.0
+        },
+        "25-45": {
+          "n": 70,
+          "mae": 12.1,
+          "bias": -2.0
+        },
+        "45-200": {
+          "n": 79,
+          "mae": 21.5,
+          "bias": -20.7
+        }
+      },
+      "all": {
+        "mae": 13.95,
+        "bias": 4.36,
+        "0-10": {
+          "n": 211,
+          "mae": 13.7,
+          "bias": 12.7
+        },
+        "10-25": {
+          "n": 103,
+          "mae": 10.3,
+          "bias": 3.8
+        },
+        "25-45": {
+          "n": 70,
+          "mae": 12.2,
+          "bias": 3.5
+        },
+        "45-200": {
+          "n": 79,
+          "mae": 21.0,
+          "bias": -16.5
+        }
+      },
+      "all_hist": {
+        "mae": 13.92,
+        "bias": 4.18,
+        "0-10": {
+          "n": 211,
+          "mae": 13.9,
+          "bias": 13.1
+        },
+        "10-25": {
+          "n": 103,
+          "mae": 8.9,
+          "bias": 2.7
+        },
+        "25-45": {
+          "n": 70,
+          "mae": 13.9,
+          "bias": 2.1
+        },
+        "45-200": {
+          "n": 79,
+          "mae": 20.5,
+          "bias": -15.9
+        }
+      },
+      "all_hist_w": {
+        "mae": 18.44,
+        "bias": 13.5,
+        "0-10": {
+          "n": 211,
+          "mae": 22.9,
+          "bias": 22.8
+        },
+        "10-25": {
+          "n": 103,
+          "mae": 12.6,
+          "bias": 11.0
+        },
+        "25-45": {
+          "n": 70,
+          "mae": 14.4,
+          "bias": 11.1
+        },
+        "45-200": {
+          "n": 79,
+          "mae": 17.6,
+          "bias": -5.9
+        }
+      }
+    },
+    "stopped_1361_v2": {
+      "stopped": true,
+      "by": "user",
+      "user_words": "Stop training the intensity forecast needs to be fixed",
+      "when": "background epoch 2, about update 2000 of 3621",
+      "kept": "training/epoch-01.pt (background only; storm heads untrained)",
+      "not_to_be_resumed": true,
+      "stopped_utc": "2026-11-21T10:24:02Z"
+    },
+    "recogniser": {
+      "validation_lows": 21768,
+      "validation_storm_lows": 1148,
+      "storm_head_1360": {
+        "average_precision": 0.783,
+        "recall_at_precision_80": 0.681,
+        "recall_at_precision_70": 0.754,
+        "recall_at_0p5": 0.632,
+        "precision_at_0p5": 0.845
+      },
+      "fine_only": {
+        "average_precision": 0.867,
+        "recall_at_precision_80": 0.782,
+        "recall_at_precision_70": 0.841,
+        "recall_at_0p5": 0.759,
+        "precision_at_0p5": 0.83
+      },
+      "fine_and_1deg": {
+        "average_precision": 0.897,
+        "recall_at_precision_80": 0.841,
+        "recall_at_precision_70": 0.893,
+        "recall_at_0p5": 0.781,
+        "precision_at_0p5": 0.856
+      }
+    }
+  },
+  "stopped_1358_epoch1_validation": {
+    "route_km_6_24_72_120": [
+      61.6,
+      143.3,
+      416.9,
+      817.7
+    ],
+    "depth_mae_hPa_6h": 13.35
+  },
+  "storm_heads": 3,
+  "committee_members": [],
+  "box_north_pressure_weight": 3.0,
+  "along_track_weight": 0.5,
+  "background_peak_learning_rate": 0.0002,
+  "gate_validation_72h_hPa": 3.585,
+  "gate_validation_120h_hPa": 4.975,
+  "fine_slp_dir": "data/era5_fine_slp_storm_times",
+  "fine_slp_dir_sha256": "31473543a2c292728527b206a1c92269f3ab6ba34561e537bf83491baab14930",
+  "fine_slp_extra_dir": "data/era5_fine_slp_era5_extra",
+  "fine_slp_extra_dir_sha256": "ae9264aa3173a1b1564d663c8804171843bf740cc30203a3cc2fdb3c54f618d4",
+  "storm_head_train_issues": 21842,
+  "storm_head_validation_issues": 933,
+  "background_parent": "output/trackformer-1.3.65-intensity-aware-route-mac-20261122-v1/training/epoch-02.pt",
+  "background_parent_sha256": "857ea181cd251ac1f2c54edf5c6d11f6a60930a386b2bdf077ab33e2dcfcb6ff",
+  "existence_labels_sha256": "ffa29bca41b0d18ddec24e3ddb45c966a6ee4b1df0abb9e1287038b5c5cb078b",
+  "existence_known_share": 0.880120763901891,
+  "existence_true_share_of_known": 0.7292474387816064,
+  "upper_air_dir": "data/era5_as_2p5_ext/upper",
+  "t850_mean_K": 276.3139953613281,
+  "t850_std_K": 14.549022674560547,
+  "recentre_labels_sha256": "b9a85b3b327b2e4c6d6ba0ffc77b95a3d1385623f03fb38adaae68a6186d895e",
+  "labelled_starts": 32046,
+  "global_air_dir": "data/era5_as_2p5_ext/air",
+  "temperature_mean_K": 280.457976355869,
+  "temperature_std_K": 18.338171961542102,
+  "wide_loss_weight": 1.0,
+  "spread_loss_weight": 0.25,
+  "project_root": "/Volumes/D/typhoon_predict",
+  "seed": 137120261122,
+  "archive": "data/era5_as_2p5_ext/basin_all.npz",
+  "slp_atlas": "data/era5_as_2p5_ext/basin_slp_atlas.npy",
+  "geography": "data/v164_reuse/geography.npz",
+  "global_slp_dir": "data/era5_as_2p5_ext/slp",
+  "domain": "90-0N, 40-240E",
+  "domain_rows_cols": [
+    0,
+    37,
+    0,
+    81
+  ],
+  "development_truth": "output/trackformer-1.3.41-depth-bias-loss-mac-20261116-v1/development-E3",
+  "track_cohort": "benchmark_strict_causal_post2021/cohort_100_storms_3_days.csv",
+  "matched_points": "benchmark_weathernext_cyclones_mini_same270",
+  "objects_sha256": "4ca00016e4141d14b7a7d47ddcf20fcda98b26ad00aa3830e3814eae8e32e205",
+  "width": 160,
+  "core_width": 160,
+  "max_objects": 24,
+  "core_sigma_km": 100.0,
+  "batch": 48,
+  "environment_epochs": 0,
+  "core_epochs": 3,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.01,
+  "channel_loss_weights": [
+    1.0,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "frames_read": 68497,
+  "last_frame_read_utc": "2026-11-19T00:00:00+00:00",
+  "train_issues": 57975,
+  "validation_issues": 2924,
+  "input_contract": "Nine past frames -48..0 h of ten analysed fields over 90-0N, 40-240E at 2.5 degree from ERA5 (analysis at each time): sea-level pressure, 2 m temperature, 850 hPa temperature, 500 hPa height, u and v wind at 850, 500 and 200 hPa; latitude, longitude, land fraction, elevation, day-of-year, hour. Lows are found in the Western Pacific past pressure maps by the same fixed rule. For each found low at the issue time: 0.25 degree ERA5 sea-level pressure and 10 m wind within 5 degrees, ERA5 wind at 1 degree on five levels within 10 degrees. NEW: the ERA5 sea-surface temperature analysis at the issue time (0.25 degree, 60-0N 100-180E; its land mask also tells sea from land), read under the forecast route. No supplied storm ID, centre, motion or intensity; no future field; no forecast of any model or agency. IBTrACS is training labels and scoring only.",
+  "architecture": "Background: one network of the 1.3.51 design, continued from 1.3.61 v2 epoch 1 (ERA5) for 2 more epochs. Storm head: three heads of the 1.3.61 design, outputs averaged, 3 epochs, with the present central pressure of each low as a new input of the route state and of every route step, and the 200 hPa wind starting at 13 percent of the steering blend (was 2). Central pressure of the final forecast: the sealed 1.3.64 pressure-change step run on the new route (not trained here).",
+  "change": "Against 1.3.61 v2: (1) the route head is told how strong each low is now (one number, hPa); (2) the 200 hPa share of the steering starts higher; (3) no other change. Against 1.3.62: its intensity reader and stepwise depth are NOT used.",
+  "hypothesis": "Hinnamnor 2022 research (22 November): its west-south-west motion matches the 850-200 hPa mean flow with 200 hPa northerlies of 20-29 km/h, while 1.3.60 - which did not know the storm was strong - recurved it to 40N (2,535 km error at +96 h). On 35,211 storm times, choosing the steering layer by central pressure cuts the 24 h error of storms below 960 hPa from 190 to 161 km (all storms 206 to 202). ERA5 cannot tell the head how strong a storm is (true depth 67 hPa shows as 29); the GFS hour-zero minimum can (4.1 hPa from best track). The ERA5 background of 1.3.61 E1 is the best single background so far (17-case box pressure 1.58/2.95/3.65 hPa). Expected: a small average route gain, a larger one for strong storms; late leads limited by the background.",
+  "quality_scope": "One training run; one frozen background; three heads; last epoch. Validation lows are found on ERA5 maps and their pressure hint is the best-track stand-in, so validation flatters the hint; development and Typhoons-tab forecasts use the GFS hour-zero hint. REJECT if the validation storm route is above 132.3 km at +24 h or 389.0 km at +72 h (1.3.60) or above 771.7 km at +120 h (1.3.56), or the 17-case matched track is above 291 km (1.3.60), or on the Typhoons-tab forecasts that both models have the mean track error is not below 1.3.60. TARGET: validation +120 h at or below 755 km (stopped 1.3.65 epoch 4); 17-case track at or below 280 km; tab forecasts: speed timing skill above 1.3.60 and central pressure at +120 h (sealed 1.3.66 pressure step on the new route) below the same step on the 1.3.60 route. Reused development cases and tab forecasts, not a holdout.",
+  "p0_hint_sha256": "dea1f95ee8c6f8e5842ebc9f51b3ae366026e6add8839b581a958cd426abe7cc",
+  "p0_hint": {
+    "sha256": "1273357b8057cc2efa4129632eb749cfa8cdf48a8c166f333b2eea54d9b82fd4",
+    "labelled_lows_with_best_track_stand_in": 28653,
+    "development_frames_from_gfs": 24,
+    "development_frames": 30,
+    "mean": 1008.4674072265625,
+    "file": "p0-hint.npy",
+    "builder": "research/build_1365_p0_hint_20261122.py",
+    "meaning": "p0-hint.npy for TrackFormer 1.3.65: (frames, 24) present central pressure estimate of every found low, hPa.\n  default            lowest 0.25 degree ERA5 pressure within 2 degrees of the found low (frames that have the fine pressure; else 1010)\n  TRAINING stand-in  for storm-labelled lows of training/validation issues with a best-track pressure (IBTrACS: Tokyo, else WMO, else US):\n                     that pressure with noise shaped like the measured GFS hour-zero error (research note 45-47) - in use this number\n                     is read from the GFS hour-zero file, which sees storm cores that ERA5 does not\n  development issues from 2022: lowest GFS hour-zero 0.25 degree pressure within 2 degrees, for EVERY low of the frame (no storm is singled out)\nNever best-track values on development or later frames."
+  },
+  "why_1371": "User, 22 November 2026: \"Yes, build 1.3.71\". 1.3.65 was stopped by the user in its fifth epoch (third head epoch) to test intensity and is not resumed. Its background training (two epochs) had finished; that checkpoint is pinned and frozen here and the storm heads are trained again from scratch with the unchanged 1.3.65 code. Test of the stopped epoch-4 heads on 105 Typhoons-tab forecasts 2022-23: track 277 km against 300 for 1.3.60 (721 against 815 at +120 h), speed timing skill 0.55 against 0.46.",
+  "fine_slp_routes_dir": "data/gfs_ext_2026",
+  "fine_slp_routes_dir_sha256": "99bb76d3b68a6067c85290b9e04cf1d9354988ea845787268eb0867c0f2e7a99",
+  "fine_wind_routes_dir": "data/gfs_ext_2026",
+  "fine_wind_routes_sha256": "ab76a16d8c2e7df53daa46238be61d2ff45062a4fa6c28e524168a57ca6f31d2",
+  "fine_wind10m_routes_dir": "data/gfs_ext_2026",
+  "fine_wind10m_routes_sha256": "a2fde26d79dff764a32c2a884905a0778a2ffd5ca0a4df1f951c0df642dc3981",
+  "input_source": {
+    "file": "data/era5_as_2p5_ext/input_source.npy",
+    "meaning": "per frame: 1 ERA5 analysis, 2 GFS hour-zero file, 0 not usable",
+    "era5": 64598,
+    "gfs": 661
+  }
+}
