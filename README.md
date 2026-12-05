@@ -22,11 +22,11 @@ An open-source weather-research model that runs on an ordinary home computer. Fr
 
 **[Model guide: inputs, outputs, how to run](models/trackformer_1_3/README.md)** · [Live forecasts](https://trackformer-weather-lab.euler-yu.workers.dev/live) · [TrackFormer 1.2 (previous release)](#trackformer-12--previous-release)
 
-## See the forecast: Typhoon Champi (2026)
+## See the forecast: Typhoon Sinlaku (2026)
 
-[![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Champi](docs/trackformer_1_3_champi.gif)](docs/trackformer_1_3_champi.mp4)
+[![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Sinlaku](docs/trackformer_1_3_sinlaku.gif)](docs/trackformer_1_3_sinlaku.mp4)
 
-[Watch MP4](docs/trackformer_1_3_champi.mp4) · issued 19 October 2026, 00 UTC · one run, no ensemble. Mean route error over the five days 140 km (NOAA GFS: 140 km), central pressure error 10.5 hPa. This is a selected example and better than the average case below.
+[Watch MP4](docs/trackformer_1_3_sinlaku.mp4) · issued 11 April 2026, 00 UTC · one run, no ensemble. Mean route error over the five days 50 km (NOAA GFS: 216 km); central pressure error 10.7 hPa, with the deepest point forecast at 921 hPa against 896 hPa observed. This is the best of the 2026 forecasts, not a typical case: the average is in the table below.
 
 ## What it forecasts
 
