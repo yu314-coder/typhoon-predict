@@ -131,4 +131,4 @@ Experimental `pressure_wind_estimate_kt`, `rmw_estimate_km`, and `r34_estimate_k
 | Different from the website mean | Match checkpoint, issue time, data source and one-member versus 50-member policy first. |
 | Need rainfall | Released 1.2 has no rainfall head or humidity input. Later rainfall experiments are separate. |
 
-For measured development results use the [main scorecard](../../README.md#results-in-the-research-report), [common-support benchmark](../../evaluation/deepmind_daily/benchmark.json) and [reference](../../docs/REFERENCE.md). For fitting cutoffs, batch-size evidence, losses and reproduction use the single training PDF. Research results do not establish operational warning reliability or newly resolved 20 km observations.
+For measured development results use the [main scorecard](RELEASE_1_2.md#12-results-in-the-research-report), [common-support benchmark](../../evaluation/deepmind_daily/benchmark.json) and [reference](../../docs/REFERENCE.md). For fitting cutoffs, batch-size evidence, losses and reproduction use the single training PDF. Research results do not establish operational warning reliability or newly resolved 20 km observations.

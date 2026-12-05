@@ -122,6 +122,34 @@ DOC_SYNC_FILES = tuple(dict.fromkeys(name for name in (*LEGACY_DOC_SYNC_FILES, *
                                     if name not in _RETIRED_DOCS))
 
 
+# The 1.2 card text. The root README leads with TrackFormer 1.3 since the
+# 5 December 2026 release; the 1.2 sections live on this page.
+CARD_SOURCE = ROOT / 'models/trackformer_1_2_field/RELEASE_1_2.md'
+FEATURED = '### See the 1.2 forecast: Mangkhut (2018)\n'
+# Documents added by later releases, beside the historical consolidation receipt.
+LATER_MARKDOWN = (
+    'models/trackformer_1_2_field/RELEASE_1_2.md',
+    'models/trackformer_1_3/README.md',
+    'models/trackformer_1_3/HOW_IT_WORKS.md',
+    'models/trackformer_1_3/sealed/README.md',
+)
+
+
+def card_text(path=None):
+    """Card source with its relative links rewritten to be relative to the repository root."""
+    path = Path(path or CARD_SOURCE)
+    def link(match):
+        url = match.group(1)
+        if url.startswith(('https:', 'http:', '#', 'mailto:')):
+            return match.group(0)
+        target, _, fragment = url.partition('#')
+        resolved = (path.parent / target).resolve()
+        if not resolved.is_relative_to(ROOT):
+            return match.group(0)
+        return '](' + resolved.relative_to(ROOT).as_posix() + ('#' + fragment if fragment else '') + ')'
+    return re.sub(r'\]\(([^)\s]+)\)', link, path.read_text())
+
+
 def sha(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -144,7 +172,7 @@ def render_card(original, github, figure_revision='main'):
     metadata = re.match(r'\A---\n.*?\n---\n', original, re.S)
     if not metadata:
         raise ValueError('Preserve existing HF YAML metadata; missing header')
-    if github.count('## See the forecast: Mangkhut (2018)\n') != 1:
+    if github.count(FEATURED) != 1:
         raise ValueError('Missing or ambiguous featured-film section')
     # The canonical GitHub README also carries valid YAML now. Retain exactly
     # the existing remote header rather than nesting a second YAML block.
@@ -232,7 +260,7 @@ def run(output, publish=False, docs_only=False, use_git_credential=False):
     parent = api.model_info(REPO).sha
     weights_before = frozen_identity(api, parent)
     original = Path(hf_hub_download(REPO, 'README.md', revision=parent, cache_dir=CACHE, token=api.token))
-    github = (ROOT / 'README.md').read_text()
+    github = card_text()
     card_path = output / 'README.md'
     card_path.write_text(render_card(original.read_text(), github))
     selected = DOC_SYNC_FILES if docs_only else SYNC_FILES
@@ -242,7 +270,7 @@ def run(output, publish=False, docs_only=False, use_git_credential=False):
         'status': 'prepared', 'repo_id': REPO, 'parent_commit': parent,
         'sync_scope': 'documentation_only' if docs_only else 'full_existing_release_sync',
         'github_source_commit': source_commit,
-        'github_readme_sha256': sha(ROOT / 'README.md'),
+        'github_readme_sha256': sha(CARD_SOURCE),
         'original_hf_readme_sha256': sha(original),
         'files': {name: sha(path) for name, path in files.items()},
         'media_revision': MEDIA_REVISION, 'native_video_players': 1,
@@ -251,7 +279,7 @@ def run(output, publish=False, docs_only=False, use_git_credential=False):
         'forecast_arrays_changed': False, 'videos_changed': False,
     }
     if publish:
-        dirty = subprocess.check_output(['git', 'status', '--porcelain', '--', 'README.md', *selected], cwd=ROOT, text=True)
+        dirty = subprocess.check_output(['git', 'status', '--porcelain', '--', 'README.md', CARD_SOURCE.relative_to(ROOT).as_posix(), *selected], cwd=ROOT, text=True)
         if dirty:
             raise ValueError('Commit canonical README and matching source files before publishing')
         # Publish scientific assets first, then pin the new figures to that

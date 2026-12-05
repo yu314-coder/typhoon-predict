@@ -8,17 +8,17 @@ import unittest
 import zipfile
 
 from sync_public_model_cards import (ROOT, SYNC_FILES, DOC_SYNC_FILES, REPORT_FIGURES,
-    MEDIA_REVISION, media_url, render_card)
+    MEDIA_REVISION, media_url, render_card, card_text, CARD_SOURCE, LATER_MARKDOWN)
 
 
-def verify_markdown_inventory(root, index):
+def verify_markdown_inventory(root, index, later=()):
     """Keep the released1.2 consolidation snapshot and include new packages.
 
     A new training package may have one README, explicitly listed and hashed
     in its own package manifest. Unlisted documents still fail this check.
     The historical consolidation receipt is not rewritten for later releases.
     """
-    expected = set(index['final_markdown_paths'])
+    expected = set(index['final_markdown_paths']) | set(later)
     for manifest in (root/'training').glob('*/package-manifest.json'):
         package = json.loads(manifest.read_text())
         for name, entry in package['files'].items():
@@ -82,14 +82,14 @@ class MarkdownInventoryTest(unittest.TestCase):
 
 class PublicModelCardsTest(unittest.TestCase):
     def setUp(self):
-        self.source=(ROOT/'README.md').read_text()
+        self.source=card_text()
         self.reference=(ROOT/'docs/REFERENCE.md').read_text()
         self.header='---\nlicense: mit\ncustom_preserved: yes\n---\n'
         self.index=json.loads((ROOT/'docs/archive/documentation-manifest.json').read_text())
 
     def test_current_markdown_entry_points_are_declared(self):
-        verify_markdown_inventory(ROOT,self.index)
-        self.assertLess(len(self.source.encode()),8000)
+        verify_markdown_inventory(ROOT,self.index,LATER_MARKDOWN)
+        self.assertLess(len(CARD_SOURCE.read_bytes()),8000)
 
     def test_all_removed_documents_survive_exactly_in_archive(self):
         path=ROOT/self.index['archive_path']
@@ -144,12 +144,12 @@ class PublicModelCardsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'YAML metadata'):
             render_card('No metadata',self.source)
         with self.assertRaisesRegex(ValueError,'featured-film'):
-            render_card(self.header,self.source.replace('## See the forecast:','## Removed:'))
+            render_card(self.header,self.source.replace('### See the 1.2 forecast:','### Removed:'))
         with self.assertRaisesRegex(ValueError,'relative public link'):
             render_card(self.header,self.source+'\n[Private](../../private.txt)\n')
 
     def test_current_relative_links_and_fragments_resolve(self):
-        for name in self.index['final_markdown_paths']:
+        for name in (*self.index['final_markdown_paths'],*LATER_MARKDOWN):
             path=ROOT/name
             for url in re.findall(r'\]\(([^)\s]+)\)',path.read_text()):
                 if url.startswith(('https:','http:','mailto:')):continue
