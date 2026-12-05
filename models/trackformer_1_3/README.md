@@ -4,8 +4,7 @@ TrackFormer 1.3 forecasts the weather of the whole globe and the typhoons of the
 Pacific in six-hour steps to +120 h. It reads only weather analyses valid at or before the
 issue time. It runs in about 20 seconds on a laptop CPU.
 
-Internal name of this release: **1.3.104** (5 December 2026). Research release, not an
-operational warning service.
+Released 5 December 2026. Research release, not an operational warning service.
 
 ## What it forecasts
 
