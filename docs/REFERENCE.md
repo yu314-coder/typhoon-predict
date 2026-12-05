@@ -10,7 +10,7 @@ Use this page for scoring protocols, diagnostic assumptions, examples, data attr
 | --- | --- |
 | Run and inspect a forecast | [Input/output guide](../models/trackformer_1_2_field/README.md) |
 | Understand training and reproduce it | [106-page training PDF](TrackFormer_1.2_Training_and_Reproducibility.pdf) |
-| Check the measured scorecard | [Main results](../README.md#results-in-the-research-report) and [benchmark JSON](../evaluation/deepmind_daily/benchmark.json) |
+| Check the measured scorecard | [Main results](../models/trackformer_1_2_field/RELEASE_1_2.md#12-results-in-the-research-report) and [benchmark JSON](../evaluation/deepmind_daily/benchmark.json) |
 | Audit retained source documents | [Archived snapshot](archive/documentation-before-consolidation-20261030.zip) and [hash inventory](archive/documentation-manifest.json) |
 
 **Reading the historical records.** The sections below preserve protocol and release explanations from the pre-consolidation documents. Operational counts are dated snapshots, not current job status. Different historical cohorts/revisions can have different scores; do not combine them into a new comparison. Current matched results are identified in the main scorecard and its saved JSON. Original document names are shown as provenance, not additional files you must open.
@@ -857,7 +857,7 @@ The fitting sources are IBTrACS-derived storm records, NOAA PSL NCEP/NCAR basin 
 
 ### Research-report view
 
-The current [report-facing summary](../README.md#results-in-the-research-report) and [Chinese explanation](#docs-research-report-zh-md) compare **TrackFormer 1.2 with DeepMind Mini**. Their [day-1–5 chart](report_figures/day_1_to_5.png) uses exact 24/48/72/96/120 h leads. Route covers **270 storms / 1,473 starts**; central pressure uses **40 of those storms / 134 starts / 2,637 common valid lead records**. The pressure subset follows frozen scoring eligibility, not a claim that the remaining storms lack all pressure observations. Source arrays and the larger historical archive below are unchanged.
+The current [report-facing summary](../models/trackformer_1_2_field/RELEASE_1_2.md#12-results-in-the-research-report) and [Chinese explanation](#docs-research-report-zh-md) compare **TrackFormer 1.2 with DeepMind Mini**. Their [day-1–5 chart](report_figures/day_1_to_5.png) uses exact 24/48/72/96/120 h leads. Route covers **270 storms / 1,473 starts**; central pressure uses **40 of those storms / 134 starts / 2,637 common valid lead records**. The pressure subset follows frozen scoring eligibility, not a claim that the remaining storms lack all pressure observations. Source arrays and the larger historical archive below are unchanged.
 
 ### Full historical archive
 
