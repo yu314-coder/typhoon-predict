@@ -111,6 +111,9 @@ model's own start position), `pressure_hpa` (20 values), `storm_probability`,
 
 ## How the parts connect
 
+Diagrams of the data needed, the forecast flow and the training of each part are in
+[`HOW_IT_WORKS.md`](HOW_IT_WORKS.md).
+
 1. The **maps network** (a 10-block convolutional network on the 73 × 144 globe, wrapping in
    longitude) reads the last three analyses and steps the 20 fields forward six hours at a
    time, feeding its own output back in.
