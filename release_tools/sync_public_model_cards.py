@@ -131,6 +131,7 @@ LATER_MARKDOWN = (
     'models/trackformer_1_2_field/RELEASE_1_2.md',
     'models/trackformer_1_3/README.md',
     'models/trackformer_1_3/HOW_IT_WORKS.md',
+    'models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md',
     'models/trackformer_1_3/sealed/README.md',
 )
 

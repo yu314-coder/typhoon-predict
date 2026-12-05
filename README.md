@@ -130,6 +130,22 @@ Released daily typhoon benchmark, storms from 2024 on (seen by no model in train
 
 1.3 cuts the 1.2 track error by a third and halves its pressure-map error. The operational NOAA GFS forecast, shown for comparison only, is still ahead on track and central pressure. 1.3 produced a route for 1,288 of the benchmark's 1,473 forecasts. Its 223 km on the 1980–1999 storms is not a test, because those years are in its training data. [All numbers](models/trackformer_1_3/manifest.json) · [limits](models/trackformer_1_3/README.md#limits).
 
+### All typhoons, 1980–2026
+
+![Route error of TrackFormer 1.3, 1.2 and NOAA GFS on every Western Pacific storm 1980–2026, season by season and by period](docs/trackformer_1_3_all_typhoons.png)
+
+A second, larger benchmark: every Western Pacific storm of 1980–2026 that reached tropical-storm strength (1,280 storms, 771 of them typhoons), one forecast per storm per day, 11,098 forecasts. Each period is marked with what the models had seen, because only unseen seasons are a test.
+
+| Seasons | 1.3 had | 1.2 had | Storms | 1.3 | 1.2 | NOAA GFS |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1980–1999 | trained on | unseen | 564 | 201 km | 394 km | — |
+| 2000–2019 | trained on | fitted on | 510 | 177 km | 171 km | — |
+| 2020–2021 | tuned on | fitted on | 47 | 191 km | 188 km | — |
+| 2022–2023 | **unseen** | tuned on | 43 | 231 km | 398 km | 237 km |
+| 2024–2026 | **unseen** | **unseen** | 83 | 228 km | 360 km | 240 km |
+
+Mean route error, +6 to +120 h, same forecasts for every model in a row. On the unseen seasons 1.3 is level with GFS (difference −12 km, 95% interval −54 to +23) and 131 km ahead of 1.2. The means are lower than in the table above because this benchmark keeps short-lived storms. [Rules, pressure scores and limits](models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md) · [every storm (CSV)](evaluation/all_typhoons_1980_2026/storms.csv).
+
 ## Run a 1.3 forecast
 
 ```bash
