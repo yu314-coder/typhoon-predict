@@ -1,0 +1,176 @@
+# TrackFormer 1.3 — model guide
+
+TrackFormer 1.3 forecasts the weather of the whole globe and the typhoons of the Western
+Pacific in six-hour steps to +120 h. It reads only weather analyses valid at or before the
+issue time. It runs in about 20 seconds on a laptop CPU.
+
+Internal name of this release: **1.3.104** (5 December 2026). Research release, not an
+operational warning service.
+
+## What it forecasts
+
+| Part | Area and grid | Output |
+|---|---|---|
+| Global maps | globe, 2.5° | sea-level pressure, temperature near the ground and aloft, wind at 850/700/500/300/200 hPa, heights, column water vapour (20 fields) |
+| Ground | globe, 1° | 10 m wind, 2 m temperature |
+| Fine temperature | 0–60°N, 100–180°E, 0.25° | 2 m temperature |
+| Typhoon route | 0–60°N, 100–180°E | position every 6 h, storm and existence probability |
+| Typhoon central pressure | same | central pressure every 6 h |
+| Rain | 0–60°N, 100–180°E, 0.5° (members 0.25°) | expected 6-hour rain, chance of 1/5/10/25 mm and of 50/100 mm, 8 sampled maps |
+
+Not in this release: sea-surface temperature / El Niño outlook, storm maximum wind and wind radii.
+
+## Run the examples
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+```bash
+python predict.py example/analyses_20261205T00Z.npz forecast.npz
+```
+
+```bash
+python predict_rain.py forecast.npz example/rain_inputs_20261205T00Z.npz rain.npz
+```
+
+```bash
+python predict_storm.py example/storm_inputs_champi_20261019T00Z.npz example/fixes_champi_20261019T00Z.json routes.json
+```
+
+Run them from this folder. `--device mps` or `--device cuda` is accepted by `predict.py` and
+`predict_rain.py`; the storm script runs on the CPU. The weights are in `weights/`
+(`full-model-1.3.96.pt` SHA-256 `d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6`);
+every file's hash is in `manifest.json`.
+
+These three commands were checked on 5 December 2026: the weather and rain outputs equal the
+project's live forecast for that cycle exactly, and the Champi route equals the one scored in
+the benchmark to rounding.
+
+## Input rule
+
+Every input is an analysis of the weather **at or before the issue time**. In live use these
+are NOAA GFS current-weather files (forecast hour zero), public a few hours after each
+00/06/12/18 UTC cycle. No forecast of any other model is an input, at any stage.
+
+For a named storm, the caller passes a "fix": the agency position and analysed central
+pressure at issue time. The position only selects which of the model's own detected lows
+carries the storm's name (nearest low within 300 km); it is not given to the networks. The
+central pressure (and, if known, the value 12 h earlier) starts the central-pressure step.
+
+## Input files
+
+All grids run north to south. 1° grids are 181 × 360 starting at 90°N, 0°E. The 0.25° box
+is 241 × 321 starting at 60°N, 100°E.
+
+**`predict.py` — `analyses.npz`**
+
+| Key | Shape | Content |
+|---|---|---|
+| `issue_seconds` | scalar | issue time, seconds since 1970 (a 00/06/12/18 UTC hour) |
+| `upper_1deg` | 3 × 20 × 181 × 360 | issue time, −6 h, −12 h; fields in the order of `inputs.K20`: `slp` (hPa), `t995`, `t850` (K), `z500` (m), `u850 v850 u500 v500 u200 v200` (m/s), `z850 z700 z200` (m), `u700 v700 u300 v300` (m/s), `t500 t700` (K), `tcwv` (kg/m²) |
+| `ground_1deg` | 4 × 3 × 181 × 360 | issue time, −6, −12, −18 h; 10 m `u`, `v` (m/s), 2 m temperature (K) |
+| `soil_1deg`, `snow_1deg` | 181 × 360 | issue-time soil moisture of the top layer (m³/m³), water equivalent of snow (kg/m²) |
+| `fine_t2m_c` | 4 × 241 × 321 | 2 m temperature (°C) at issue time, −6, −12, −18 h |
+| `fine_soil`, `fine_snow` | 241 × 321 | issue-time soil moisture (m³/m³) and snow (kg/m²) |
+
+With `--maps-only`, only `issue_seconds` and `upper_1deg` are needed.
+
+**`predict_rain.py` — `rain_inputs.npz`**: `issue_seconds` and seven issue-time 0.25° box
+fields: `slp` (Pa), `t2m`, `d2m` (K), `tcwv` (kg/m²), `u10`, `v10` (m/s), `cape` (J/kg).
+
+**`predict_storm.py` — `storm_inputs.npz`**
+
+| Key | Shape | Content |
+|---|---|---|
+| `issue_seconds`, `upper_1deg` | as above | the storm script runs the global maps itself (or pass `--forecast forecast.npz`) |
+| `route_1deg` | 9 × 14 × 181 × 360 | −48 h … issue time, oldest first; fields in the order of `predict_storm.ROUTE_FIELDS`, sea-level pressure in **Pa** |
+| `fine_slp_pa`, `fine_u10`, `fine_v10` | 241 × 321 | issue-time 0.25° sea-level pressure (Pa) and 10 m wind (m/s) |
+| `sst_c` | 241 × 321 | issue-time surface temperature (°C); needed only for central pressure |
+| `steering_uv` | 6 × 61 × 81 | issue-time 1° box wind: `u850 v850 u500 v500 u200 v200` (m/s); needed only for central pressure |
+
+**`fixes.json`**: a list of `{"storm_id", "name", "latitude", "longitude", "pressure_hpa", "pressure_hpa_12h_ago"}`
+(the last two optional).
+
+## Output files
+
+`forecast.npz`: `slp_hpa`, `t995_c`, `u850_ms`, `v850_ms` (20 × 73 × 144, first longitude 40°E);
+`t2m_c`, `u10_ms`, `v10_ms` (20 × 181 × 360, first longitude 40°E); `fine_t2m_c` (20 × 241 × 321);
+`box` (21 × 20 × 25 × 33: all 20 map fields over the West Pacific box in training units, lead 0
+first) and `ground` (20 × 3 × 61 × 81), which the rain and storm scripts read; plus latitude,
+longitude, lead and valid-time arrays.
+
+`rain.npz`: `expected_mm`, `heavy50_probability`, `heavy100_probability` (20 × 120 × 160),
+`mean_exceedance_probability` (20 × 4 × 120 × 160, thresholds 1/5/10/25 mm),
+`members_quarter_degree_mm` (8 × 20 × 240 × 320). Amounts are mm in the 6 h ending at each
+valid time.
+
+`routes.json`: for each storm, `points` (`[lead hour, latitude, longitude]`, lead 0 is the
+model's own start position), `pressure_hpa` (20 values), `storm_probability`,
+`existence_probability`, and all `detected_lows`.
+
+## How the parts connect
+
+1. The **maps network** (a 10-block convolutional network on the 73 × 144 globe, wrapping in
+   longitude) reads the last three analyses and steps the 20 fields forward six hours at a
+   time, feeding its own output back in.
+2. At each step the **ground part** turns the map features into 1° ground wind and
+   temperature, and the **fine temperature step** refines temperature to 0.25° over the West
+   Pacific box using terrain and the recent fine analyses.
+3. The **storm heads** find the lows in the model's own pressure analysis, then read the
+   forecast maps along the way to place each low at every lead. Two sets of heads are averaged.
+4. The **central-pressure step** (five small networks, averaged) forecasts the change of
+   central pressure along that route from the current pressure and the wind and sea
+   temperature around it.
+5. **Rain V61** reads the forecast maps and ground fields plus the issue-time fine analysis.
+
+## Scores
+
+Released daily typhoon benchmark (270 storms, 1,473 forecasts; the same forecasts for every
+model in a row; errors averaged over leads, then forecasts, then storms). Storms from 2024 on
+were seen by none of the models in training:
+
+| 2024 on · lower is better | 1.3 | 1.2 | 1.1 | NOAA GFS |
+|---|---:|---:|---:|---:|
+| Track error, mean +6 to +120 h (123 forecasts, 37 storms) | 318 km | 475 km | 911 km | 272 km |
+| Track error at +24 h | 94 km | 142 km | 316 km | 78 km |
+| Track error at +72 h | 315 km | 515 km | 1,017 km | 245 km |
+| Track error at +120 h | 777 km | 1,059 km | 1,842 km | 751 km |
+| Direction error of 6-hour motion | 24.7° | 33.8° | 52.9° | 28.6° |
+| Central pressure error (117 forecasts, 35 storms) | 10.6 hPa | 13.4 hPa | — | 8.6 hPa |
+| Pressure map error, West Pacific box | 1.29 hPa | 2.65 hPa | — | — |
+
+GFS is the operational NOAA forecast, shown for comparison only; it is still ahead on track
+and central pressure. 1.3 produced a route for 1,288 of the 1,473 forecasts (the others had
+no model low within 300 km of the storm, or lacked a fine pressure file). On the 1980–1999
+storms of the benchmark 1.3 scores 223 km, but those years are part of its training data, so
+that figure is not a test.
+
+Other parts, on the validation years 2020–21 (933 issue times): global 10 m wind vector error
+2.32 / 3.46 / 4.43 m/s at +24 / +72 / +120 h (no-change forecast 6.27 / 7.62 / 7.82); land
+2 m temperature in the West Pacific box 1.75 / 2.19 / 2.69 K with the fine step.
+
+## Limits
+
+- The maps are 2.5°: a typhoon's core is far smaller, so the pressure map shows storms too
+  weak. Central pressure comes from the separate step, not from the map.
+- Late-lead routes hedge between a westward and a recurving path; storms that turn north and
+  speed up are the largest errors.
+- Ground wind is too weak on average (about −0.4 m/s at +24 h, −1.2 m/s at +120 h).
+- Day-to-day temperature change in the tropics is about half its real size.
+- Fine temperature, rain, routes and central pressure exist only for 0–60°N, 100–180°E.
+- The fine temperature step was stopped after epoch 2 of 3 and missed two of its preset
+  targets at +72 and +120 h by 0.01–0.05 K.
+- Rain uses the GFS CAPE field, which differs from the reanalysis CAPE it was trained on.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `predict.py`, `predict_rain.py`, `predict_storm.py` | the three run scripts |
+| `model.py`, `inputs.py` | network definitions; conversion of analyses to network inputs |
+| `weights/` | `full-model-1.3.96.pt` (maps, ground, route heads, pressure step), `fine-temperature-1.3.97.pt`, `rain-v61.pt` |
+| `constants/constants.npz` | normalisation, land and terrain fields, rain climatology |
+| `sealed/` | original training scripts the weights were made with (see `sealed/README.md`) |
+| `example/` | inputs for the three commands above, and Champi's observed track for checking |
+| `manifest.json` | parts, scores and the SHA-256 of every file |
