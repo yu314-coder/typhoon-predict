@@ -146,19 +146,9 @@ Every result here is from **2024–2026**, the seasons after the training and tu
 | Central pressure error · 570 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa |
 | Pressure curve similarity (higher is better) | 0.56 | 0.45 | 0.64 |
 
-On route, 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2; it holds the direction of motion better than both. GFS is still ahead on central pressure after the first day. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS is shown for comparison only and is never an input.
+On route, 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2; it holds the direction of motion better than both. GFS is still ahead on central pressure after the first day. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS is shown for comparison only and is never an input.
 
-### Every TrackFormer release
-
-![Route and central pressure error of TrackFormer 1.1, 1.2, 1.3 and NOAA GFS, and the storm maximum wind of TrackFormer 1.1, on the storms of 2024–2026](../../docs/trackformer_1_3_unseen_releases.png)
-
-| 123 forecasts of 37 storms · lower is better | 1.3 | 1.2 | 1.1 | NOAA GFS |
-| --- | ---: | ---: | ---: | ---: |
-| Route error, mean of +6 to +120 h | 322 km | 464 km | 902 km | 262 km |
-| Route error at +120 h | 791 km | 1020 km | 1807 km | 709 km |
-| Central pressure error | 10.5 hPa | 12.9 hPa | 13.8 hPa | 8.2 hPa |
-
-These are the forecasts of the released daily benchmark, which need five full days of best track, so errors are larger than in the table above. TrackFormer 1.1 is the only release that forecasts the storm's maximum wind; against a forecast that keeps the wind of the issue time it is better at every lead.
+TrackFormer 1.1 on the same 582 forecasts: route error 678 km over all leads and 1629 km at +120 h. 1.1 is told the storm position and its motion over the last six hours.
 
 ### Weather maps of the whole globe
 

@@ -102,7 +102,7 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model. The dark bar in each chart is the better model.
 
-On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores) · scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext is being run and will be added.
+On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores) · scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext is being run and will be added.
 
 ### The same benchmarks relative to NOAA GFS
 
@@ -112,11 +112,7 @@ On typhoon routes 1.3 is level with the operational NOAA GFS forecast (differenc
 
 ![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm](docs/trackformer_1_3_unseen_typhoons.png)
 
-### Every TrackFormer release
-
-![Route and central pressure error of TrackFormer 1.1, 1.2, 1.3 and NOAA GFS, and the storm maximum wind of TrackFormer 1.1](docs/trackformer_1_3_unseen_releases.png)
-
-The 123 forecasts (37 storms) that every release can make: route error 902 km for 1.1, 464 km for 1.2, 322 km for 1.3 (GFS 262 km). 1.1 is the only release that forecasts the storm's maximum wind.
+All 582 forecasts, every TrackFormer release: route error 678 km for 1.1, 359 km for 1.2, 228 km for 1.3 (GFS 240 km).
 
 ### Rain
 

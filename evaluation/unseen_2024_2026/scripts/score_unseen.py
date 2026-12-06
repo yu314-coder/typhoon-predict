@@ -41,6 +41,7 @@ co = J(ROOT / 'benchmark_daily_storms_1_2/cohort.json')['cases']; r11 = {}
 for n, c in enumerate(co):
     if c['first_year'] < 2022: continue
     v = np.load(ROOT / f'benchmark_daily_storms_1_2/cases/{n:05d}.npz')['v11_local']; bl, bo = c['base_lat'], c['base_lon']; r11[f"{c['storm_id']}:{c['issue_ns'] // 10**9}"] = [[bl + float(y) / 111.2, bo + float(x) / (111.2 * np.cos(np.radians(bl)))] for x, y in v[:, :2]]
+r11.update({k: v for k, v in J(O / 'r11-routes-all.json').items()})   # 1.1 route for every forecast (run_11_route.py, 7 Dec); same code, same routes where both exist
 i11 = J(O / 'r11-intensity.json')   # 1.1 central pressure from its own intensity networks (run_11_intensity.py)
 for k, v in r11.items():
     if k in i11: r11[k] = [q + [pp] for q, pp in zip(v, i11[k]['p'])]

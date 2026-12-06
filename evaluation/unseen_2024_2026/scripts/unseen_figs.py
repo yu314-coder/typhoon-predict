@@ -34,10 +34,11 @@ def scatter(ax, a, b, rows):
 LEAD = list(range(6, 121, 6))
 # ---- figure 1: every forecast, 1.3 / 1.2 / GFS
 S = st(['1.3', '1.2', 'GFS']); R, P = S['route'], S['pressure']; MS = ['1.3', '1.2', 'GFS']; UR = U['route']['1.3+1.2+GFS']; UP = U['pressure']['1.3+1.2+GFS']
+R4 = st(['1.3', '1.2', '1.1', 'GFS'])['route']; M4 = ['1.3', '1.2', '1.1', 'GFS']; U4 = U['route']['1.3+1.2+1.1+GFS']; assert R4['forecasts'] == R['forecasts']   # 1.1 has a route for every forecast (run_11_route.py)
 fig, ax = plt.subplots(2, 3, figsize=(16.5, 10)); n = f'{R["forecasts"]} forecasts, {R["storms"]} storms'
-lines(ax[0, 0], 'Route error', f'km · {n} · mean 1.3 {UR["1.3"]["mean"]:.0f}, GFS {UR["GFS"]["mean"]:.0f}, 1.2 {UR["1.2"]["mean"]:.0f} km', {m: R[m]['err_by_lead'] for m in MS}, LEAD, '%.0f km', 'km')
+lines(ax[0, 0], 'Route error', f'km · {n} · mean 1.3 {UR["1.3"]["mean"]:.0f}, GFS {UR["GFS"]["mean"]:.0f}, 1.2 {UR["1.2"]["mean"]:.0f}, 1.1 {U4["1.1"]["mean"]:.0f} km', {m: R4[m]['err_by_lead'] for m in M4}, LEAD, '%.0f km', 'km')
 lines(ax[0, 1], 'Central pressure error', f'hPa · {P["forecasts"]} forecasts · mean GFS {UP["GFS"]["mean"]:.1f}, 1.3 {UP["1.3"]["mean"]:.1f}, 1.2 {UP["1.2"]["mean"]:.1f} hPa', {m: P[m]['err_by_lead'] for m in MS}, LEAD, '%.1f hPa', 'hPa')
-lines(ax[0, 2], 'Direction of motion', f'heading error of each 6 h step · mean 1.3 {R["1.3"]["head_mean"]:.0f}°, GFS {R["GFS"]["head_mean"]:.0f}°, 1.2 {R["1.2"]["head_mean"]:.0f}°', {m: R[m]['head_by_step'] for m in MS}, LEAD, '%.0f°', 'degrees')
+lines(ax[0, 2], 'Direction of motion', f'heading error of each 6 h step · mean 1.3 {R["1.3"]["head_mean"]:.0f}°, GFS {R["GFS"]["head_mean"]:.0f}°, 1.2 {R["1.2"]["head_mean"]:.0f}°, 1.1 {R4["1.1"]["head_mean"]:.0f}°', {m: R4[m]['head_by_step'] for m in M4}, LEAD, '%.0f°', 'degrees')
 rows = [r for r in U['storm_rows'] if r[8] and r[9] is not None]
 scatter(ax[1, 0], '1.3', 'GFS', [(r[0], r[1], r[9], r[11], r[8]) for r in rows]); scatter(ax[1, 1], '1.3', '1.2', [(r[0], r[1], r[9], r[10], r[8]) for r in rows])
 a = ax[1, 2]; a.axis('off'); head(a, 'Other measures', 'same forecasts · bold = best')
@@ -48,21 +49,9 @@ for i, (lab, k, f, src, best) in enumerate(tab):
     for j, m in enumerate(MS): a.text(.74 + .13 * j, y, f % v[m], ha='right', transform=a.transAxes, fontweight='bold' if m == b else 'normal')
 for q in ax[0]: spread(q)
 fig.suptitle('TrackFormer 1.3 on the storms of 2024–2026 — seasons no model saw in training or tuning', x=.012, ha='left', fontsize=14, fontweight='bold')
-fig.text(.012, .012, 'One forecast per storm per day at 00 UTC; the same forecasts for every model; each storm counts once. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. NOAA GFS (dashed) is the operational forecast, for comparison only — never an input.', color=SUB, fontsize=8.8, wrap=True)
+fig.text(.012, .012, 'One forecast per storm per day at 00 UTC; the same forecasts for every model; each storm counts once. 1.3 is not told where the storm is; 1.1 and 1.2 are. 1.1 is shown for route and direction only. NOAA GFS (dashed) is the operational forecast, for comparison only — never an input.', color=SUB, fontsize=8.8, wrap=True)
 fig.tight_layout(rect=(0, .03, 1, .955), w_pad=3, h_pad=3.5); fig.savefig(OUT / 'trackformer_1_3_unseen_typhoons.png', dpi=140, facecolor='white'); plt.close(fig)
-# ---- figure 2: every release (with 1.1) + 1.1 storm wind
-S4 = st(['1.3', '1.2', '1.1', 'GFS']); R4, P4 = S4['route'], S4['pressure']; M4 = ['1.3', '1.2', '1.1', 'GFS']; I = json.load(open(O / 'r11-intensity.json')); by = collections.defaultdict(list)
-for k, v in I.items():
-    if int(k[:4]) >= 2024 and v['told']: by[k.split(':')[0]].append(v)
-lm = lambda f: [float(np.mean([np.mean(q) for q in ([f(v, l) for v in vs if v['tw'][l] is not None] for vs in by.values()) if q])) for l in range(20)]
-fig, ax = plt.subplots(1, 3, figsize=(16.5, 5.3)); n = f'{R4["forecasts"]} forecasts, {R4["storms"]} storms'
-lines(ax[0], 'Route error · every TrackFormer release', f'km, lower is better · {n} of the released daily benchmark', {m: R4[m]['err_by_lead'] for m in M4}, LEAD, '%.0f km', 'km')
-lines(ax[1], 'Central pressure error', f'hPa, lower is better · {P4["forecasts"]} forecasts', {m: P4[m]['err_by_lead'] for m in M4}, LEAD, '%.1f hPa', 'hPa')
-lines(ax[2], 'Storm maximum wind · TrackFormer 1.1', f'kt, lower is better · {sum(map(len, by.values()))} forecasts, {len(by)} storms · only 1.1 forecasts it', {'1.1': lm(lambda v, l: abs(v['w'][l] - v['tw'][l])), 'same': lm(lambda v, l: abs(v['w0'] - v['tw'][l]))}, LEAD, '%.1f kt', 'knots')
-for q in ax: spread(q)
-fig.suptitle('TrackFormer 1.1, 1.2 and 1.3 on the storms of 2024–2026', x=.012, ha='left', fontsize=14, fontweight='bold')
-fig.text(.012, .015, 'These forecasts need five full days of best track, so errors are larger than on every forecast. 1.1 is given the storm position, wind, pressure and wind radii at issue time; 1.2 the position and pressure; 1.3 only the pressure.', color=SUB, fontsize=8.8)
-fig.tight_layout(rect=(0, .04, 1, .93), w_pad=3); fig.savefig(OUT / 'trackformer_1_3_unseen_releases.png', dpi=140, facecolor='white'); plt.close(fig)
+# figure 2 (every release on the 123 forecasts of the daily benchmark) removed 7 Dec at the user's request: one typhoon graph, the 582-forecast one, now with 1.1
 # ---- figure 3: weather maps, 1.3 against GFS, whole globe
 F = json.load(open(ROOT / 'output/fields-unseen-20261206-v1/scores.json')); T = next(t for t in F['tables'] if t['truth'] == 'gfs' and t['models'] == ['1.3', 'GFS']); D5 = [24, 48, 72, 96, 120]
 keys = ['slp', 'w10', 'w850', 'w700', 'w500', 'w300', 'w200', 'z850', 'z700', 'z500', 'z200']   # temperature left out at the user's request (6 Dec)
@@ -122,15 +111,15 @@ if RSP.exists():
 # ---- figure 6: bar charts, one small chart per measure, the better model marked (user, 6 Dec: "show as barchart which is better")
 if RSP.exists():
     fig, ax = plt.subplots(2, 5, figsize=(17, 8.2)); grp = {0: 'Typhoons', 5: 'Rain', 8: 'Global maps, +72 h'}
-    sel = [rows[i] for i in (0, 1, 2, 3, 4, 5, 6, 7, 8, 10)]
+    sel = [rows[i] for i in (0, 1, 2, 3, 4, 5, 6, 7, 8, 10)]; X11 = {0: U4['1.1']['mean'], 1: R4['1.1']['err_by_lead'][19], 2: R4['1.1']['head_mean'], 3: R4['1.1']['speed_abs']}
     for i, (q, (_, lab, a, b, c, fmt, hib)) in enumerate(zip(ax.ravel(), sel)):
-        ms = ['1.3'] + (['1.2'] if c is not None else []) + ['GFS']; v = [a] + ([c] if c is not None else []) + [b]; best = (max if hib else min)(range(len(v)), key=lambda j: v[j])
+        ms = ['1.3'] + (['1.2'] if c is not None else []) + (['1.1'] if i in X11 else []) + ['GFS']; v = [a] + ([c] if c is not None else []) + ([X11[i]] if i in X11 else []) + [b]; best = (max if hib else min)(range(len(v)), key=lambda j: v[j])
         for j, (m, y) in enumerate(zip(ms, v)):
             q.bar(j, y, width=.62, color=C[m], alpha=1 if j == best else .32); q.text(j, y + max(v) * .02, fmt % y, ha='center', va='bottom', fontsize=10.5 if j == best else 9.5, fontweight='bold' if j == best else 'normal', color=INK if j == best else SUB)
             if j == best: q.text(j, y / 2, 'BEST', ha='center', va='center', color='white', fontweight='bold', fontsize=9.5, rotation=0)
         q.set_xticks(range(len(ms))); q.set_xticklabels([NAME[m].replace('TrackFormer ', '').replace('NOAA ', '') for m in ms], fontsize=10.5, fontweight='bold'); [t.set_color(C[m]) for t, m in zip(q.get_xticklabels(), ms)]
         q.set_ylim(0, max(v) * 1.16); q.set_yticks([]); q.spines['left'].set_visible(False); q.tick_params(length=0); q.set_xlim(-.6, len(ms) - .4)
         head(q, lab.replace(' (1 mm, hit score)', ' · 1 mm').replace(' (10 mm, hit score)', ' · 10 mm').replace(', mean of +6 to +120 h', ', all leads'), (grp.get(i, '') + ' · ' if i in grp else '') + ('higher is better' if hib else 'lower is better'))
-    fig.suptitle('Which is better, 2024–2026 (seasons no model has seen): TrackFormer 1.3, TrackFormer 1.2 and the operational NOAA GFS forecast', x=.012, ha='left', fontsize=13.5, fontweight='bold')
-    fig.text(.012, .012, f'Typhoons: {R3["forecasts"]} forecasts of {R3["storms"]} storms. Rain: {json.load(open(RSP))["issues"]} issue times against NOAA CMORPH satellite rain; hit score = share of rain cells placed right. Global maps: {T["n"]} issue times against the GFS analysis, which favours GFS.\nTrackFormer 1.2 forecasts typhoons only. The route difference between 1.3 and GFS is inside the sampling uncertainty. GFS is shown for comparison only and is never an input.', color=SUB, fontsize=8.8)
+    fig.suptitle('Which is better, 2024–2026 (seasons no model has seen): TrackFormer 1.3, 1.2, 1.1 and the operational NOAA GFS forecast', x=.012, ha='left', fontsize=13.5, fontweight='bold')
+    fig.text(.012, .012, f'Typhoons: {R3["forecasts"]} forecasts of {R3["storms"]} storms. Rain: {json.load(open(RSP))["issues"]} issue times against NOAA CMORPH satellite rain; hit score = share of rain cells placed right. Global maps: {T["n"]} issue times against the GFS analysis, which favours GFS.\nTrackFormer 1.1 and 1.2 forecast typhoons only. The route difference between 1.3 and GFS is inside the sampling uncertainty. GFS is shown for comparison only and is never an input.', color=SUB, fontsize=8.8)
     fig.tight_layout(rect=(0, .055, 1, .94), w_pad=2.5, h_pad=3.5); fig.savefig(OUT / 'trackformer_1_3_unseen_bars.png', dpi=140, facecolor='white'); plt.close(fig)
