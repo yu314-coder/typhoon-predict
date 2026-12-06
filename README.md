@@ -1,21 +1,3 @@
----
-license: mit
-language:
-  - en
-  - zh
-library_name: pytorch
-tags:
-  - pytorch
-  - weather-forecasting
-  - tropical-cyclones
-  - typhoon
-  - atmospheric-pressure
-  - geospatial
-  - time-series
-  - open-source
-  - reproducible-research
----
-
 # TrackFormer 1.3 — global weather and typhoon forecasts
 
 An open-source weather-research model that runs on an ordinary home computer. From the current weather alone it forecasts the whole globe every six hours to +120 h: pressure and wind maps, ground wind and temperature, and, for the Western Pacific, typhoon routes, central pressure, fine temperature and rain. A full forecast takes about 20 seconds on a laptop CPU.
@@ -116,19 +98,53 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 ## Results
 
-![TrackFormer 1.3, 1.2, 1.1 and NOAA GFS on the released daily typhoon benchmark, storms from 2024 on](docs/trackformer_1_3_benchmark.png)
+![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm, for TrackFormer 1.3, 1.2 and NOAA GFS on the storms of 2024–2026](docs/trackformer_1_3_unseen_typhoons.png)
 
-Released daily typhoon benchmark, storms from 2024 on (seen by no model in training); the same forecasts for every model in a row, averaged over leads, then forecasts, then storms.
+Every result here is from **2024–2026**, the seasons after the training and tuning years of every model, so no model has seen these storms. One forecast per storm per day at 00 UTC; the same forecasts for every model in a row; each storm counts once.
 
-| Lower is better | TrackFormer 1.3 | TrackFormer 1.2 | TrackFormer 1.1 | NOAA GFS |
+| Typhoons · 582 forecasts of 83 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS |
+| --- | ---: | ---: | ---: |
+| Route error, mean of +6 to +120 h | 228 km | 359 km | 240 km |
+| Route error at +24 h | 116 km | 172 km | 123 km |
+| Route error at +72 h | 326 km | 538 km | 341 km |
+| Route error at +120 h | 663 km | 984 km | 709 km |
+| Direction error of 6-hour motion | 26.3° | 35.9° | 33.4° |
+| Speed error of 6-hour motion | 7.7 km/h | 10.0 km/h | 10.0 km/h |
+| Central pressure error · 570 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa |
+| Pressure curve similarity (higher is better) | 0.56 | 0.45 | 0.64 |
+
+On route, 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2; it holds the direction of motion better than both. GFS is still ahead on central pressure after the first day. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS is shown for comparison only and is never an input.
+
+### Every TrackFormer release
+
+![Route and central pressure error of TrackFormer 1.1, 1.2, 1.3 and NOAA GFS, and the storm maximum wind of TrackFormer 1.1, on the storms of 2024–2026](docs/trackformer_1_3_unseen_releases.png)
+
+| 123 forecasts of 37 storms · lower is better | 1.3 | 1.2 | 1.1 | NOAA GFS |
 | --- | ---: | ---: | ---: | ---: |
-| Track error, mean +6 to +120 h · 123 forecasts, 37 storms | 318 km | 475 km | 911 km | 272 km |
-| Track error at +120 h | 777 km | 1,059 km | 1,842 km | 751 km |
-| Direction error of 6-hour motion | 24.7° | 33.8° | 52.9° | 28.6° |
-| Central pressure error · 117 forecasts, 35 storms | 10.6 hPa | 13.4 hPa | — | 8.6 hPa |
-| Pressure map error, West Pacific box | 1.29 hPa | 2.65 hPa | — | — |
+| Route error, mean of +6 to +120 h | 322 km | 464 km | 902 km | 262 km |
+| Route error at +120 h | 791 km | 1020 km | 1807 km | 709 km |
+| Central pressure error | 10.5 hPa | 12.9 hPa | 13.8 hPa | 8.2 hPa |
 
-1.3 cuts the 1.2 track error by a third and halves its pressure-map error. The operational NOAA GFS forecast, shown for comparison only, is still ahead on track and central pressure. 1.3 produced a route for 1,288 of the benchmark's 1,473 forecasts. Its 223 km on the 1980–1999 storms is not a test, because those years are in its training data. [All numbers](models/trackformer_1_3/manifest.json) · [limits](models/trackformer_1_3/README.md#limits).
+These are the forecasts of the released daily benchmark, which need five full days of best track, so errors are larger than in the table above. TrackFormer 1.1 is the only release that forecasts the storm's maximum wind; against a forecast that keeps the wind of the issue time it is better at every lead.
+
+### Weather maps of the whole globe
+
+![Error against forecast lead of fifteen global fields for TrackFormer 1.3 and NOAA GFS](docs/trackformer_1_3_unseen_maps.png)
+
+| 409 issue times · error at +24 / +72 / +120 h | TrackFormer 1.3 | NOAA GFS |
+| --- | ---: | ---: |
+| Sea-level pressure (hPa) | 2.05 / 3.50 / 4.92 | 0.70 / 1.98 / 3.75 |
+| 10 m wind (m/s) | 2.60 / 3.67 / 4.61 | 1.70 / 3.16 / 4.59 |
+| 2 m temperature (K) | 1.69 / 2.00 / 2.26 | 0.73 / 1.33 / 1.90 |
+| 850 hPa wind (m/s) | 2.61 / 4.26 / 5.67 | 1.40 / 3.35 / 5.41 |
+| 500 hPa wind (m/s) | 3.62 / 6.03 / 8.12 | 1.85 / 4.63 / 7.56 |
+| 200 hPa wind (m/s) | 5.22 / 8.04 / 10.90 | 2.87 / 6.23 / 9.86 |
+| 500 hPa height (m) | 14.81 / 30.98 / 48.50 | 4.93 / 17.34 / 36.34 |
+| 850 hPa temperature (K) | 1.46 / 1.98 / 2.47 | 0.57 / 1.24 / 1.98 |
+
+Root-mean-square error against the GFS analysis of the verifying time, so the truth favours GFS. GFS is ahead on every field; the gap is widest on the first day and narrowest for wind at +120 h. 1.3 makes these maps from GFS current-weather files of the issue time and the 18 hours before it, in about ten seconds on a laptop.
+
+Scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext on the same forecasts is being run and will be added.
 
 ### All typhoons, 1980–2026
 
@@ -163,6 +179,9 @@ The weights (107 MB) are in `models/trackformer_1_3/weights/`, stored with Git L
 | Location | Contents |
 | --- | --- |
 | `models/trackformer_1_3/` | TrackFormer 1.3: run scripts, weights, example inputs, model guide |
+| [`docs/TrackFormer_1.3_Model_and_Benchmark.pdf`](docs/TrackFormer_1.3_Model_and_Benchmark.pdf) | TrackFormer 1.3 model guide, diagrams and the 2024–2026 benchmark as one PDF |
+| `evaluation/unseen_2024_2026/` | Scores and scripts of the 2024–2026 benchmark (typhoons, global maps, rain) |
+| Hugging Face | [TrackFormer collection](https://huggingface.co/collections/euler314/trackformer-6b15798cd5d5a1aeb69dc8c9): [1.3](https://huggingface.co/euler314/trackformer-1.3) (latest) · [1.2](https://huggingface.co/euler314/trackformer-1.2) · [1.1](https://huggingface.co/euler314/trackformer-1.1) |
 | `models/trackformer_1_2_field/` | TrackFormer 1.2 (previous release): [release page](models/trackformer_1_2_field/RELEASE_1_2.md), inference code and pressure-map tools |
 | `training/trackformer_1_2/` | TrackFormer 1.2 original trainer, data utilities, configuration, asset hashes and tests |
 | `evaluation/` | Saved scores, support, audits and provenance |
