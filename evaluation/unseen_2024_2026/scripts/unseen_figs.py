@@ -66,13 +66,13 @@ fig.tight_layout(rect=(0, .045, 1, .95), w_pad=2, h_pad=3.2); fig.savefig(OUT / 
 RP = ROOT / 'output/rain-unseen-20261206-v1/scores.json'
 if RP.exists():
     import datetime as dt
-    RS = json.load(open(RP)); RM = RS['models']; d = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime('%b %Y'); fig, ax = plt.subplots(2, 3, figsize=(16.5, 9.4))
+    RS = json.load(open(RP)); RM = {m: v for m, v in RS['models'].items() if m != '1.3 map'}; d = lambda t: dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime('%b %Y'); fig, ax = plt.subplots(2, 3, figsize=(16.5, 9.4))
     lines(ax[0, 0], 'Rain amount error', 'mm per 6 h, lower is better', {m: RM[m]['rmse_by_day'] for m in RM}, D5, '%.2f', 'mm')
     lines(ax[0, 1], 'Mean rain of the box', 'mm per 6 h · closer to observed is better', {**{m: RM[m]['mean_by_day'] for m in RM}, 'obs': RS['observed_mean_by_day']}, D5, '%.2f', 'mm')
-    for q, th in zip((ax[0, 2], ax[1, 0], ax[1, 1], ax[1, 2]), ('1', '5', '10', '25')): lines(q, f'Placement of rain of {th} mm or more', f'hit score 0–100, higher is better · forecast area ÷ observed: ' + ', '.join(f'{NAME[m].replace("TrackFormer ", "")} {RM[m]["area_ratio"][th]:.2f}' for m in RM if th in RM[m]['area_ratio']), {m: [100 * v for v in RM[m]['csi_by_day'][th]] for m in RM}, D5, '%.1f', 'hit score')
+    for q, th in zip((ax[0, 2], ax[1, 0], ax[1, 1], ax[1, 2]), ('1', '5', '10', '25')): lines(q, f'Placement of rain of {th} mm or more', f'hit score, higher is better · area ÷ observed: ' + ', '.join(f'{NAME[m].replace("TrackFormer ", "").replace("NOAA ", "")} {RM[m]["area_ratio"][th]:.2f}' for m in RM if th in RM[m]['area_ratio']), {m: [100 * v for v in RM[m]['csi_by_day'][th]] for m in RM}, D5, '%.1f', 'hit score')
     for q in ax.ravel(): q.set_xlim(18, 160); q.set_xticks(D5); q.set_xticklabels([f'day {i}' for i in range(1, 6)]); spread(q)
     fig.suptitle(f'Rain over the West Pacific, {d(RS["first"])} – {d(RS["last"])}: TrackFormer 1.3 against NOAA GFS · {RS["issues"]} issue times', x=.012, ha='left', fontsize=14, fontweight='bold')
-    fig.text(.012, .012, 'Six-hour rain, 0–60°N 100–180°E on 0.5° cells; truth = NOAA CMORPH satellite rain (public to 30 June 2026). 1.3 gives its expected rain (smooth) and sampled maps (realistic detail). Hit score = cells forecast and observed ÷ cells forecast or observed, × 100.', color=SUB, fontsize=8.8)
+    fig.text(.012, .012, 'Six-hour rain, 0–60°N 100–180°E on 0.5° cells; truth = NOAA CMORPH satellite rain (public to 30 June 2026). 1.3 = its expected rain. Hit score = cells forecast and observed ÷ cells forecast or observed, × 100.', color=SUB, fontsize=8.8)
     fig.tight_layout(rect=(0, .03, 1, .95), w_pad=3, h_pad=3.5); fig.savefig(OUT / 'trackformer_1_3_unseen_rain.png', dpi=140, facecolor='white'); plt.close(fig)
 print('figures ok', sorted(p.name for p in OUT.glob('trackformer_1_3_unseen_*.png')))
 

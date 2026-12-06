@@ -169,13 +169,13 @@ Root-mean-square error against the GFS analysis of the verifying time, so the tr
 
 ![Rain amount error, mean rain and placement scores by forecast day for TrackFormer 1.3 and NOAA GFS](../../docs/trackformer_1_3_unseen_rain.png)
 
-| 304 issue times, May 2024 – June 2026 · all five days | 1.3 expected rain | 1.3 sampled map | NOAA GFS |
-| --- | ---: | ---: | ---: |
-| Rain amount error (mm per 6 h, lower is better) | 3.82 | 5.17 | 4.56 |
-| Hit score, 1 mm or more (higher is better) | 35.2 | 24.3 | 32.1 |
-| Hit score, 5 mm or more (higher is better) | 21.7 | 14.9 | 21.8 |
-| Hit score, 10 mm or more (higher is better) | 12.3 | 10.1 | 15.3 |
-| Hit score, 25 mm or more (higher is better) | 4.0 | 4.8 | 8.2 |
+| 304 issue times, May 2024 – June 2026 · all five days | TrackFormer 1.3 | NOAA GFS |
+| --- | ---: | ---: |
+| Rain amount error (mm per 6 h, lower is better) | 3.82 | 4.56 |
+| Hit score, 1 mm or more (higher is better) | 35.2 | 32.1 |
+| Hit score, 5 mm or more (higher is better) | 21.7 | 21.8 |
+| Hit score, 10 mm or more (higher is better) | 12.3 | 15.3 |
+| Hit score, 25 mm or more (higher is better) | 4.0 | 8.2 |
 
 Six-hour rain over the West Pacific box on 0.5° cells, against NOAA CMORPH satellite rain (public up to 30 June 2026, which sets the end of this benchmark). Hit score = cells where rain of that size was both forecast and observed, divided by cells where it was forecast or observed, × 100.
 
