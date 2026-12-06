@@ -98,67 +98,43 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 ## Results
 
-![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm, for TrackFormer 1.3, 1.2 and NOAA GFS on the storms of 2024–2026](docs/trackformer_1_3_unseen_typhoons.png)
+![TrackFormer 1.3 relative to NOAA GFS on every benchmark of 2024–2026: typhoon route, motion and central pressure, rain, and global maps](docs/trackformer_1_3_unseen_scorecard.png)
 
-Every result here is from **2024–2026**, the seasons after the training and tuning years of every model, so no model has seen these storms. One forecast per storm per day at 00 UTC; the same forecasts for every model in a row; each storm counts once.
+Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model.
 
-| Typhoons · 582 forecasts of 83 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS |
+| 2024–2026 · bold = best | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS |
 | --- | ---: | ---: | ---: |
-| Route error, mean of +6 to +120 h | 228 km | 359 km | 240 km |
-| Route error at +24 h | 116 km | 172 km | 123 km |
-| Route error at +72 h | 326 km | 538 km | 341 km |
-| Route error at +120 h | 663 km | 984 km | 709 km |
-| Direction error of 6-hour motion | 26.3° | 35.9° | 33.4° |
-| Speed error of 6-hour motion | 7.7 km/h | 10.0 km/h | 10.0 km/h |
-| Central pressure error · 570 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa |
-| Pressure curve similarity (higher is better) | 0.56 | 0.45 | 0.64 |
+| Typhoon route error, +6 to +120 h (582 forecasts, 83 storms) | **228 km** | 359 km | 240 km |
+| Direction of storm motion | **26.3°** | 35.9° | 33.4° |
+| Typhoon central pressure | 7.7 hPa | 9.8 hPa | **6.2 hPa** |
+| Rain amount error, six-hour rain (304 issue times) | **3.82 mm** | — | 4.56 mm |
+| Heavy rain placed right, 10 mm (higher is better) | 12.3 | — | **15.3** |
+| Global 10 m wind at +72 h (409 issue times) | 3.67 m/s | — | **3.16 m/s** |
+| Global sea-level pressure at +72 h | 3.50 hPa | — | **1.98 hPa** |
 
-On route, 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2; it holds the direction of motion better than both. GFS is still ahead on central pressure after the first day. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS is shown for comparison only and is never an input.
+On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores) · scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext is being run and will be added.
+
+### Typhoons, lead by lead
+
+![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm](docs/trackformer_1_3_unseen_typhoons.png)
 
 ### Every TrackFormer release
 
-![Route and central pressure error of TrackFormer 1.1, 1.2, 1.3 and NOAA GFS, and the storm maximum wind of TrackFormer 1.1, on the storms of 2024–2026](docs/trackformer_1_3_unseen_releases.png)
+![Route and central pressure error of TrackFormer 1.1, 1.2, 1.3 and NOAA GFS, and the storm maximum wind of TrackFormer 1.1](docs/trackformer_1_3_unseen_releases.png)
 
-| 123 forecasts of 37 storms · lower is better | 1.3 | 1.2 | 1.1 | NOAA GFS |
-| --- | ---: | ---: | ---: | ---: |
-| Route error, mean of +6 to +120 h | 322 km | 464 km | 902 km | 262 km |
-| Route error at +120 h | 791 km | 1020 km | 1807 km | 709 km |
-| Central pressure error | 10.5 hPa | 12.9 hPa | 13.8 hPa | 8.2 hPa |
-
-These are the forecasts of the released daily benchmark, which need five full days of best track, so errors are larger than in the table above. TrackFormer 1.1 is the only release that forecasts the storm's maximum wind; against a forecast that keeps the wind of the issue time it is better at every lead.
-
-### Weather maps of the whole globe
-
-![Error against forecast lead of fifteen global fields for TrackFormer 1.3 and NOAA GFS](docs/trackformer_1_3_unseen_maps.png)
-
-| 409 issue times · error at +24 / +72 / +120 h | TrackFormer 1.3 | NOAA GFS |
-| --- | ---: | ---: |
-| Sea-level pressure (hPa) | 2.05 / 3.50 / 4.92 | 0.70 / 1.98 / 3.75 |
-| 10 m wind (m/s) | 2.60 / 3.67 / 4.61 | 1.70 / 3.16 / 4.59 |
-| 2 m temperature (K) | 1.69 / 2.00 / 2.26 | 0.73 / 1.33 / 1.90 |
-| 850 hPa wind (m/s) | 2.61 / 4.26 / 5.67 | 1.40 / 3.35 / 5.41 |
-| 500 hPa wind (m/s) | 3.62 / 6.03 / 8.12 | 1.85 / 4.63 / 7.56 |
-| 200 hPa wind (m/s) | 5.22 / 8.04 / 10.90 | 2.87 / 6.23 / 9.86 |
-| 500 hPa height (m) | 14.81 / 30.98 / 48.50 | 4.93 / 17.34 / 36.34 |
-| 850 hPa temperature (K) | 1.46 / 1.98 / 2.47 | 0.57 / 1.24 / 1.98 |
-
-Root-mean-square error against the GFS analysis of the verifying time, so the truth favours GFS. GFS is ahead on every field; the gap is widest on the first day and narrowest for wind at +120 h. 1.3 makes these maps from GFS current-weather files of the issue time and the 18 hours before it, in about ten seconds on a laptop.
+The 123 forecasts (37 storms) that every release can make: route error 902 km for 1.1, 464 km for 1.2, 322 km for 1.3 (GFS 262 km). 1.1 is the only release that forecasts the storm's maximum wind.
 
 ### Rain
 
-![Rain amount error, mean rain and placement scores by forecast day for TrackFormer 1.3 and NOAA GFS](docs/trackformer_1_3_unseen_rain.png)
+![Rain amount error, mean rain and placement scores by forecast day](docs/trackformer_1_3_unseen_rain.png)
 
-| 304 issue times, May 2024 – June 2026 · all five days | 1.3 expected rain | 1.3 sampled map | NOAA GFS |
-| --- | ---: | ---: | ---: |
-| Rain amount error (mm per 6 h, lower is better) | 3.82 | 5.17 | 4.56 |
-| Hit score, 1 mm or more (higher is better) | 35.2 | 24.3 | 32.1 |
-| Hit score, 5 mm or more (higher is better) | 21.7 | 14.9 | 21.8 |
-| Hit score, 10 mm or more (higher is better) | 12.3 | 10.1 | 15.3 |
-| Hit score, 25 mm or more (higher is better) | 4.0 | 4.8 | 8.2 |
+Six-hour rain over 0–60°N, 100–180°E against NOAA CMORPH satellite rain, May 2024 – June 2026.
 
-Six-hour rain over the West Pacific box on 0.5° cells, against NOAA CMORPH satellite rain (public up to 30 June 2026, which sets the end of this benchmark). Hit score = cells where rain of that size was both forecast and observed, divided by cells where it was forecast or observed, × 100.
+### Global weather maps
 
-Scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext on the same forecasts is being run and will be added.
+![Error against forecast lead of eleven global fields for TrackFormer 1.3 and NOAA GFS](docs/trackformer_1_3_unseen_maps.png)
+
+Scored against the GFS analysis of the verifying time, which favours GFS.
 
 ### All typhoons, 1980–2026
 
@@ -166,15 +142,7 @@ Scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026
 
 A second, larger benchmark: every Western Pacific storm of 1980–2026 that reached tropical-storm strength (1,280 storms, 771 of them typhoons), one forecast per storm per day, 11,098 forecasts. Each period is marked with what the models had seen, because only unseen seasons are a test.
 
-| Seasons | 1.3 had | 1.2 had | Storms | 1.3 | 1.2 | NOAA GFS |
-| --- | --- | --- | ---: | ---: | ---: | ---: |
-| 1980–1999 | trained on | unseen | 564 | 201 km | 394 km | — |
-| 2000–2019 | trained on | fitted on | 510 | 177 km | 171 km | — |
-| 2020–2021 | tuned on | fitted on | 47 | 191 km | 188 km | — |
-| 2022–2023 | **unseen** | tuned on | 43 | 231 km | 398 km | 237 km |
-| 2024–2026 | **unseen** | **unseen** | 83 | 228 km | 360 km | 240 km |
-
-Mean route error, +6 to +120 h, same forecasts for every model in a row. On the unseen seasons 1.3 is level with GFS (difference −12 km, 95% interval −54 to +23) and 131 km ahead of 1.2. The means are lower than in the table above because this benchmark keeps short-lived storms. [Rules, pressure scores and limits](models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md) · [every storm (CSV)](evaluation/all_typhoons_1980_2026/storms.csv).
+Mean route error, +6 to +120 h, on the seasons 1.3 has not seen: 231 km in 2022–2023 (1.2 398, GFS 237) and 228 km in 2024–2026 (1.2 360, GFS 240). On its training years (1980–2019) 1.3 scores 177–201 km, which is not a test. On the unseen seasons 1.3 is level with GFS (difference −12 km, 95% interval −54 to +23) and 131 km ahead of 1.2. [Rules, pressure scores and limits](models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md) · [every storm (CSV)](evaluation/all_typhoons_1980_2026/storms.csv).
 
 ## Run a 1.3 forecast
 

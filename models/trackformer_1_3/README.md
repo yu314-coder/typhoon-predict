@@ -162,18 +162,16 @@ These are the forecasts of the released daily benchmark, which need five full da
 
 ### Weather maps of the whole globe
 
-![Error against forecast lead of fifteen global fields for TrackFormer 1.3 and NOAA GFS](../../docs/trackformer_1_3_unseen_maps.png)
+![Error against forecast lead of eleven global fields for TrackFormer 1.3 and NOAA GFS](../../docs/trackformer_1_3_unseen_maps.png)
 
 | 409 issue times · error at +24 / +72 / +120 h | TrackFormer 1.3 | NOAA GFS |
 | --- | ---: | ---: |
 | Sea-level pressure (hPa) | 2.05 / 3.50 / 4.92 | 0.70 / 1.98 / 3.75 |
 | 10 m wind (m/s) | 2.60 / 3.67 / 4.61 | 1.70 / 3.16 / 4.59 |
-| 2 m temperature (K) | 1.69 / 2.00 / 2.26 | 0.73 / 1.33 / 1.90 |
 | 850 hPa wind (m/s) | 2.61 / 4.26 / 5.67 | 1.40 / 3.35 / 5.41 |
 | 500 hPa wind (m/s) | 3.62 / 6.03 / 8.12 | 1.85 / 4.63 / 7.56 |
 | 200 hPa wind (m/s) | 5.22 / 8.04 / 10.90 | 2.87 / 6.23 / 9.86 |
 | 500 hPa height (m) | 14.81 / 30.98 / 48.50 | 4.93 / 17.34 / 36.34 |
-| 850 hPa temperature (K) | 1.46 / 1.98 / 2.47 | 0.57 / 1.24 / 1.98 |
 
 Root-mean-square error against the GFS analysis of the verifying time, so the truth favours GFS. GFS is ahead on every field; the gap is widest on the first day and narrowest for wind at +120 h. 1.3 makes these maps from GFS current-weather files of the issue time and the 18 hours before it, in about ten seconds on a laptop.
 
