@@ -42,13 +42,13 @@ def coordinates(issue):
 @torch.inference_mode()
 def run(issue, maps, ground_in, fine_in, const, device):
     mean, std = const['mean'], const['std']
-    full = torch.load(HERE / 'weights/full-model-1.3.96.pt', map_location='cpu', weights_only=True)
+    full = torch.load(HERE / 'weights/trackformer-1.3.pt', map_location='cpu', weights_only=True)
     weather = Weather()
     weather.load_state_dict(full['maps'])
     weather.to(device).eval().requires_grad_(False)
     surface = ground_in is not None
     if surface:
-        fine = torch.load(HERE / 'weights/fine-temperature-1.3.97.pt', map_location='cpu', weights_only=True)
+        fine = torch.load(HERE / 'weights/trackformer-1.3-fine-temperature.pt', map_location='cpu', weights_only=True)
         ground, fine_net = Ground(mean, std), FineTemperature()
         ground.load_state_dict(full['ground'])
         fine_net.load_state_dict(fine['net'])

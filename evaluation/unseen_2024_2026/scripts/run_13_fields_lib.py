@@ -6,7 +6,7 @@ ROOT = Path('/Volumes/D/typhoon_predict'); REL = ROOT / 'release_assets/trackfor
 from inputs import K20, prepare
 from model import Ground, Weather, map_clock, surface_clock
 G = ROOT / 'data/gfs_fields_unseen_20261206'; OUT = ROOT / 'output/fields-unseen-20261206-v1/m13'; OUT.mkdir(parents=True, exist_ok=True); torch.set_num_threads(4)
-const = dict(np.load(REL / 'constants/constants.npz')); mean, std = const['mean'], const['std']; full = torch.load(REL / 'weights/full-model-1.3.96.pt', map_location='cpu', weights_only=True)
+const = dict(np.load(REL / 'constants/constants.npz')); mean, std = const['mean'], const['std']; full = torch.load(REL / 'weights/trackformer-1.3.pt', map_location='cpu', weights_only=True)
 weather = Weather(); weather.load_state_dict(full['maps']); ground = Ground(mean, std); ground.load_state_dict(full['ground']); [m.eval().requires_grad_(False) for m in (weather, ground)]
 T = [calendar.timegm(dt.datetime.fromisoformat(r['init_time_utc']).timetuple()) for r in csv.DictReader(open(ROOT / 'output/fields-unseen-20261206-v1/issue_times.csv')) if r['kind'] == 'forecast']
 def analyses(t):

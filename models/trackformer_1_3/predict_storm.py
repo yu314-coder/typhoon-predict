@@ -37,7 +37,7 @@ def sealed_module(path, name):
 
 def route_worker():
     # The sealed training script reads its plan at import; only its inference classes are used.
-    folder = HERE / 'sealed/route_1371'
+    folder = HERE / 'sealed/route'
     sys.argv = ['worker.py', 'inference', '--output', str(folder)]
     worker = sealed_module(folder / 'code-v1/worker.py', 'sealed_route_worker')
     worker.DEV = torch.device('cpu')
@@ -169,7 +169,7 @@ def route_heads(worker, weights, data, cand, motion, back, box):
 
 @torch.inference_mode()
 def central_pressure(weights, route, start, stamp, p0, p_minus12, environment):
-    model = sealed_module(HERE / 'sealed/pressure_1366_worker.py', 'sealed_pressure_features')
+    model = sealed_module(HERE / 'sealed/pressure_worker.py', 'sealed_pressure_features')
     features = model.route_features(np.round(route, 2), *environment)
     la, lo = np.round(start, 2)
     trend, has = ((p0 - p_minus12), 1.) if p_minus12 is not None else (0., 0.)
@@ -184,7 +184,7 @@ def central_pressure(weights, route, start, stamp, p0, p_minus12, environment):
 
 def infer(stamp, box, an, fixes, const):
     worker = route_worker()
-    weights = torch.load(HERE / 'weights/full-model-1.3.96.pt', map_location='cpu', weights_only=True)
+    weights = torch.load(HERE / 'weights/trackformer-1.3.pt', map_location='cpu', weights_only=True)
     fine = dict(slp=an['fine_slp_pa'].astype('f4'), u10=an['fine_u10'].astype('f4'), v10=an['fine_v10'].astype('f4'))
     d, cand, motion, nback = weather_rows(stamp, worker, const['static'], an['route_1deg'].astype('f4'), fine)
     result = dict(issue_seconds=stamp, lead_hours=LEADS, detected_lows=[[float(a), float(b)] for a, b, _ in cand], routes=[])

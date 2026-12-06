@@ -1,4 +1,4 @@
-"""Rain benchmark, TrackFormer 1.3 side: the RELEASED rain part (V61 weights of release_assets/trackformer_1_3_20261205) for the issue times of fetch_rain_data.py.
+"""Rain benchmark, TrackFormer 1.3 side: the RELEASED rain part (weights of release_assets/trackformer_1_3_20261205) for the issue times of fetch_rain_data.py.
 Weather forecast exactly as the release predict.py makes it for the rain part (maps + ground; the same loop as run_13_fields.py, keeping the West Pacific box of every
 step in training units), inputs = GFS current-weather files (hour zero) at the issue time and -6/-12/-18 h plus the seven 0.25 degree issue-time fields (rin_<t>.npz).
 No forecast of any other model and nothing after the issue time is read.  The rain itself is made by the release's own predict_rain.infer.

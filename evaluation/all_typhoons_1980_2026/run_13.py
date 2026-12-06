@@ -2,7 +2,7 @@
 cases also mark out different comparison according to the benchmark time coverage").
 Storms: every Western Pacific IBTrACS storm of seasons 1980-2026 that reached tropical-storm strength (34 kt, JTWC or Tokyo); typhoon = 64 kt.
 Cases: every 00 UTC best-track time of the storm inside 0-60N, 100-180E that has a best-track point 24 h later.
-Model: final 1.3 (1.3.104 = 1.3.92 maps + 1.3.89 route heads + 1.3.74 pressure step).  Inference only, nothing trained.
+Model: TrackFormer 1.3 as released (maps, route heads, pressure step).  Inference only, nothing trained.
 Inputs: analyses at/before issue only - ERA5 (global 2.5 degree store) to 2022, NOAA GFS current-weather files (hour zero) from 2023.
 The storm position is NOT given; the model's own low nearest the best-track point (<= 300 km) is picked for scoring.  Pressure step: agency central
 pressure at issue and -12 h (best-track value stands in).  1980-2019 are TRAINING years of 1.3 and 2020-21 its validation years - scored but marked.

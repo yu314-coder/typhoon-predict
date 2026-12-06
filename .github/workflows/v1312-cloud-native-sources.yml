@@ -1,4 +1,4 @@
-name: Trackformer 1.3.12 exact native source download
+name: TrackFormer 1.3 native source download
 on:
   workflow_dispatch:
 permissions:

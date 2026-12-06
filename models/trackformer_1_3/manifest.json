@@ -1,15 +1,14 @@
 {
  "public_version": "1.3",
- "internal_name": "1.3.104",
  "date": "2026-12-05",
  "release_status": "research_release_not_operational",
  "parts": {
-  "global maps (sea-level pressure, temperature, wind and height aloft; 2.5 degree, 20 fields)": "1.3.92 network, weights key \"maps\" in weights/full-model-1.3.96.pt",
-  "ground wind and 2 m temperature (globe, 1 degree)": "1.3.96, key \"ground\"",
-  "2 m temperature at 0.25 degree (0-60N, 100-180E)": "1.3.97 epoch 2, weights/fine-temperature-1.3.97.pt",
-  "typhoon route": "1.3.89 step (two sets of 1.3.71-design heads, averaged), key \"route_heads_1389\"",
-  "typhoon central pressure": "1.3.74 step (5 networks, averaged), key \"pressure_step_1374\"",
-  "rain (0-60N, 100-180E)": "Rain V61 epoch 2, weights/rain-v61.pt"
+  "global maps (sea-level pressure, temperature, wind and height aloft; 2.5 degree, 20 fields)": "weights/trackformer-1.3.pt, key \"maps\"",
+  "ground wind and 2 m temperature (globe, 1 degree)": "weights/trackformer-1.3.pt, key \"ground\"",
+  "2 m temperature at 0.25 degree (0-60N, 100-180E)": "weights/trackformer-1.3-fine-temperature.pt",
+  "typhoon route": "two sets of route heads, averaged; weights/trackformer-1.3.pt, key \"route_heads_1389\"",
+  "typhoon central pressure": "5 networks, averaged; weights/trackformer-1.3.pt, key \"pressure_step_1374\"",
+  "rain (0-60N, 100-180E)": "weights/trackformer-1.3-rain.pt"
  },
  "leads_hours": [
   6,
@@ -37,7 +36,7 @@
  "not_included": "sea-surface temperature / El Nino outlook (removed from 1.3 on 5 Dec 2026); storm maximum wind and wind radii",
  "verification": {
   "weather (predict.py)": "example output equals the live forecast of cycle 20261205T00Z, maximum difference 0.0 on every field (CPU)",
-  "rain (predict_rain.py)": "example output equals the live Rain V61 output of cycle 20261205T00Z, maximum difference 0.0 (CPU)",
+  "rain (predict_rain.py)": "example output equals the live TrackFormer 1.3 rain output of cycle 20261205T00Z, maximum difference 0.0 (CPU)",
   "storm (predict_storm.py)": "Champi 2026-10-19 00 UTC equals the route and pressure used in the benchmark to rounding (0.005 degree, 0.05 hPa)"
  },
  "benchmark_daily_270": {
@@ -204,68 +203,69 @@
    "bytes": 3207
   },
   "model.py": {
-   "sha256": "55363c82edcc6cca899b8744b0d4d314d463c8658e9f815b35700d83528355af",
-   "bytes": 6344
+   "sha256": "07de3030b2715d12ca773611ccb68a9ba296b15bf8eb06c55caf0450275be550",
+   "bytes": 6358
   },
   "predict.py": {
-   "sha256": "ef7775f8e225abf3f54e3a3c0328ff933ba9953260b9430a264f44e62f23dfb2",
-   "bytes": 5730
+   "sha256": "50aab854cbbe605e84539fb7b4dd42d3c715e9879d833e6f6411e0a7f9bb1f0c",
+   "bytes": 5737
   },
   "predict_rain.py": {
-   "sha256": "215f4ac23d83445b2e354dd68298163d8b73504ddb8a4960199af0241c43df0c",
-   "bytes": 6646
+   "sha256": "9c63c1b12624c473406303c635a5bf70379755f433c0aed19af6d45f24fcff31",
+   "bytes": 6677
   },
   "predict_storm.py": {
-   "sha256": "26eb60308af25e57ff826b0b5f5e445b6c89c72a1bb666f748bc331ec41d7785",
-   "bytes": 12890
+   "sha256": "b8b09ae1597f7695ee10848a5dc91934f98b4d66c740a3a856fa7feef81dc768",
+   "bytes": 12878
   },
   "requirements.txt": {
    "sha256": "fe749f2a07ba4dc798b751b2e5444bba1b23476c7cf023104ccef85611703372",
    "bytes": 48
   },
-  "sealed/pressure_1366_worker.py": {
+  "sealed/pressure_worker.py": {
    "sha256": "cb12ba1ad8dc68ecf158e2e6b4c89f7348beac4ec1c2497c57488099060a45a3",
    "bytes": 15423
   },
-  "sealed/rain_v58_worker.py": {
+  "sealed/rain_trunk_worker.py": {
    "sha256": "059768f2cb33787613404c8156cece553286be387dafed87655043b8724712c3",
    "bytes": 32055
   },
-  "sealed/rain_v61_worker.py": {
+  "sealed/rain_worker.py": {
    "sha256": "e3231cdfda192f4099f57813c0692cc7c753b28dcaa853cec6e392fb772cde97",
    "bytes": 11240
   },
-  "sealed/route_1371/code-v1/worker.py": {
+  "sealed/route/code-v1/worker.py": {
    "sha256": "29be8045c2e948bbe6589260ed44c0d418fda3a7ea2f0a1e2b1ed72061078982",
    "bytes": 72345
   },
-  "sealed/route_1371/objects.npz": {
+  "sealed/route/objects.npz": {
    "sha256": "51b0ea80b164bf75ef24109c006ea6981a085f58fb6a73e6e319a52977811649",
    "bytes": 564
   },
-  "sealed/route_1371/plan.json": {
+  "sealed/route/plan.json": {
    "sha256": "78575a11309c12b3082b2c14d9a36272a45dc1c032b267279aef32e7e9fcd55f",
    "bytes": 24818
   },
-  "sealed/train_fine_temperature_1397_worker.py": {
+  "sealed/train_fine_temperature_worker.py": {
    "sha256": "4f243d3102532ab27193c797918f2f8159fbc225c2bf41ef642b2b40c6e06d7f",
    "bytes": 19254
   },
-  "sealed/train_full_model_1396_worker.py": {
+  "sealed/train_maps_ground_worker.py": {
    "sha256": "a64d57ee3e479ad73ffd19ee0ba5ab9c03fbf76a154c4e7a2ec931e6d94cc001",
    "bytes": 16964
   },
-  "weights/fine-temperature-1.3.97.pt": {
+  "weights/trackformer-1.3-fine-temperature.pt": {
    "sha256": "a81e877b010b2beade959b53387da1b742d40f5e1ba6a66f4a4617abef3583f1",
    "bytes": 3546333
   },
-  "weights/full-model-1.3.96.pt": {
-   "sha256": "d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6",
-   "bytes": 92560987
-  },
-  "weights/rain-v61.pt": {
+  "weights/trackformer-1.3-rain.pt": {
    "sha256": "d1ee419c2760fa83be7632f7ac0c0b8f239b3920e3ec8533daa2338eb8718902",
    "bytes": 10937441
+  },
+  "weights/trackformer-1.3.pt": {
+   "sha256": "d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6",
+   "bytes": 92560987
   }
- }
+ },
+ "naming": "Every part is TrackFormer 1.3. Keys inside the weight files and names inside sealed/ keep the labels of the training runs; changing them would change the files."
 }

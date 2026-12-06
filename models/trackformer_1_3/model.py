@@ -1,4 +1,4 @@
-"""Inference-only modules for the sealed 1.3.96 maps/ground and 1.3.97 E2 nets.
+"""Inference-only modules for the TrackFormer 1.3 maps, ground and fine-temperature networks.
 
 Parameter names follow the checkpoint workers. The workers themselves start training
 at import time and open training/verification data, so they are not runtime imports.

@@ -39,7 +39,7 @@ python predict_storm.py example/storm_inputs_champi_20261019T00Z.npz example/fix
 
 Run them from this folder. `--device mps` or `--device cuda` is accepted by `predict.py` and
 `predict_rain.py`; the storm script runs on the CPU. The weights are in `weights/`
-(`full-model-1.3.96.pt` SHA-256 `d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6`);
+(`trackformer-1.3.pt` SHA-256 `d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6`);
 every file's hash is in `manifest.json`.
 
 These three commands were checked on 5 December 2026: the weather and rain outputs equal the
@@ -124,7 +124,7 @@ Diagrams of the data needed, the forecast flow and the training of each part are
 4. The **central-pressure step** (five small networks, averaged) forecasts the change of
    central pressure along that route from the current pressure and the wind and sea
    temperature around it.
-5. **Rain V61** reads the forecast maps and ground fields plus the issue-time fine analysis.
+5. **The rain part** reads the forecast maps and ground fields plus the issue-time fine analysis.
 
 ## Scores
 
@@ -237,7 +237,7 @@ Other parts, on the validation years 2020–21 (933 issue times): global 10 m wi
 |---|---|
 | `predict.py`, `predict_rain.py`, `predict_storm.py` | the three run scripts |
 | `model.py`, `inputs.py` | network definitions; conversion of analyses to network inputs |
-| `weights/` | `full-model-1.3.96.pt` (maps, ground, route heads, pressure step), `fine-temperature-1.3.97.pt`, `rain-v61.pt` |
+| `weights/` | `trackformer-1.3.pt` (maps, ground, route heads, pressure step), `trackformer-1.3-fine-temperature.pt`, `trackformer-1.3-rain.pt` |
 | `constants/constants.npz` | normalisation, land and terrain fields, rain climatology |
 | `sealed/` | original training scripts the weights were made with (see `sealed/README.md`) |
 | `example/` | inputs for the three commands above, and Champi's observed track for checking |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rain V61 on a TrackFormer 1.3 weather forecast: 6-hour rain to +120 h, West Pacific box (0-60N, 100-180E).
+"""Rain part of TrackFormer 1.3, on a TrackFormer 1.3 weather forecast: 6-hour rain to +120 h, West Pacific box (0-60N, 100-180E).
 
     python predict_rain.py forecast.npz example/rain_inputs_20261205T00Z.npz rain.npz [--device cpu|mps|cuda]
 
@@ -65,10 +65,10 @@ def fine_features(fields, cells, const):
 
 @torch.inference_mode()
 def infer(box, ground, issue, fields, const, device):
-    checkpoint = torch.load(HERE / 'weights/rain-v61.pt', map_location='cpu', weights_only=True)
+    checkpoint = torch.load(HERE / 'weights/trackformer-1.3-rain.pt', map_location='cpu', weights_only=True)
     common = dict(np=np, torch=torch, nn=nn, F=F)
     trunk = dict(common)
-    sealed_definitions(HERE / 'sealed/rain_v58_worker.py', {'V58', 'RainHead', 'Blk', 'Fine', 'NIN', 'NOUT', 'NFINE'}, trunk)
+    sealed_definitions(HERE / 'sealed/rain_trunk_worker.py', {'V58', 'RainHead', 'Blk', 'Fine', 'NIN', 'NOUT', 'NFINE'}, trunk)
     static = torch.as_tensor(const['rain_static'], device=device)
     base = float(const['rain_base'])
     lat, lon = np.meshgrid(LAT, LON, indexing='ij')
@@ -78,7 +78,7 @@ def infer(box, ground, issue, fields, const, device):
     context = dict(common, R=SimpleNamespace(Blk=trunk['Blk']), D=device, rain=rain, data=data,
                    ROWK={0: 0}, BOX=box[None].astype('f2'), GRD=ground[None].astype('f2'),
                    m92=const['mean'], s92=const['std'], MAP=checkpoint['field_map'])
-    sealed_definitions(HERE / 'sealed/rain_v61_worker.py', {'NX', 'InX', 'MJ', 'MA', 'MB', 'gla', 'glo', 'DX', 'DY',
+    sealed_definitions(HERE / 'sealed/rain_worker.py', {'NX', 'InX', 'MJ', 'MA', 'MB', 'gla', 'glo', 'DX', 'DY',
                                                            'DX1', 'DY1', 'div', 'lows', 'up', 'parent_inputs'}, context)
     model = trunk['V58'](base)
     model.trunk.i = context['InX'](model.trunk.i)

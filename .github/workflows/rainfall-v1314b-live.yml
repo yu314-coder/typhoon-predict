@@ -1,4 +1,4 @@
-name: Refresh 1.3.15 E1 live Taiwan rainfall
+name: Refresh TrackFormer 1.3 live Taiwan rainfall
 
 on:
   workflow_dispatch:
