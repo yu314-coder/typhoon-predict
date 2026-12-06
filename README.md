@@ -2,7 +2,7 @@
 
 An open-source weather-research model that runs on an ordinary home computer. From the current weather alone it forecasts the whole globe every six hours to +120 h: pressure and wind maps, ground wind and temperature, and, for the Western Pacific, typhoon routes, central pressure, fine temperature and rain. A full forecast takes about 20 seconds on a laptop CPU.
 
-**[Model guide: inputs, outputs, how to run](models/trackformer_1_3/README.md)** · [Live forecasts](https://trackformer-weather-lab.euler-yu.workers.dev/live) · [TrackFormer 1.2 (previous release)](models/trackformer_1_2_field/RELEASE_1_2.md)
+**[Model guide: inputs, outputs, how to run](models/trackformer_1_3/README.md)** · [Download release 1.3](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.3) · [Live forecasts](https://trackformer-weather-lab.euler-yu.workers.dev/live) · [TrackFormer 1.2 (previous release)](models/trackformer_1_2_field/RELEASE_1_2.md)
 
 ## See the forecast: Typhoon Sinlaku (2026)
 
