@@ -98,21 +98,15 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 ## Results
 
-![TrackFormer 1.3 relative to NOAA GFS on every benchmark of 2024–2026: typhoon route, motion and central pressure, rain, and global maps](docs/trackformer_1_3_unseen_scorecard.png)
+![Bar charts of every 2024–2026 benchmark with the better model marked: typhoon route, motion and central pressure, rain, and global maps](docs/trackformer_1_3_unseen_bars.png)
 
-Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model.
-
-| 2024–2026 · bold = best | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS |
-| --- | ---: | ---: | ---: |
-| Typhoon route error, +6 to +120 h (582 forecasts, 83 storms) | **228 km** | 359 km | 240 km |
-| Direction of storm motion | **26.3°** | 35.9° | 33.4° |
-| Typhoon central pressure | 7.7 hPa | 9.8 hPa | **6.2 hPa** |
-| Rain amount error, six-hour rain (304 issue times) | **3.82 mm** | — | 4.56 mm |
-| Heavy rain placed right, 10 mm (higher is better) | 12.3 | — | **15.3** |
-| Global 10 m wind at +72 h (409 issue times) | 3.67 m/s | — | **3.16 m/s** |
-| Global sea-level pressure at +72 h | 3.50 hPa | — | **1.98 hPa** |
+Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model. The dark bar in each chart is the better model.
 
 On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -57 to +24) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores) · scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext is being run and will be added.
+
+### The same benchmarks relative to NOAA GFS
+
+![TrackFormer 1.3 relative to NOAA GFS = 100 on every benchmark](docs/trackformer_1_3_unseen_scorecard.png)
 
 ### Typhoons, lead by lead
 
