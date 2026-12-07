@@ -102,7 +102,7 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model. The dark bar in each chart is the better model.
 
-On typhoon routes Google DeepMind is first (131 km), NOAA GFS second (176 km) and 1.3 third (198 km), 107 km ahead of 1.2. 1.3 holds the direction and speed of motion best and has the lowest rain amount error. GFS is best on central pressure; DeepMind is best on rain placement and on wind; both are ahead of 1.3 on the global maps. 1.3 is not told where the storm is. GFS and DeepMind (WeatherNext Cyclones Mini, one member, trained through 2023) are shown for comparison only and are never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores).
+On typhoon routes Google DeepMind is first (131 km), NOAA GFS second (176 km) and 1.3 third (198 km), 107 km ahead of 1.2. 1.3 holds the direction and speed of motion best and has the lowest rain amount error. GFS is best on central pressure; DeepMind is best on rain placement and on wind; both are ahead of 1.3 on the global maps. With DeepMind in the comparison, a lead counts only where all models have a storm position, and the DeepMind tracker often ends its route early; on all 582 forecasts and every lead, without DeepMind, 1.3 is 228 km and GFS 240 km. 1.3 is not told where the storm is. GFS and DeepMind (WeatherNext Cyclones Mini, one member, trained through 2023) are shown for comparison only and are never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores).
 
 ### The same benchmarks relative to NOAA GFS
 
