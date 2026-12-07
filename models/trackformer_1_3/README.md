@@ -135,20 +135,20 @@ Diagrams of the data needed, the forecast flow and the training of each part are
 
 Every result here is from **2024–2026**, the seasons after the training and tuning years of every model, so no model has seen these storms. One forecast per storm per day at 00 UTC; the same forecasts for every model in a row; each storm counts once.
 
-| Typhoons · 492 forecasts of 79 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS | Google DeepMind |
+| Typhoons · 582 forecasts of 83 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS | Google DeepMind |
 | --- | ---: | ---: | ---: | ---: |
-| Route error, mean of +6 to +120 h | 198 km | 305 km | 176 km | 131 km |
-| Route error at +24 h | 109 km | 158 km | 96 km | 76 km |
-| Route error at +72 h | 285 km | 486 km | 267 km | 174 km |
-| Route error at +120 h | 578 km | 828 km | 451 km | 366 km |
-| Direction error of 6-hour motion | 26.1° | 35.1° | 29.4° | 27.9° |
-| Speed error of 6-hour motion | 6.9 km/h | 8.9 km/h | 8.5 km/h | 7.3 km/h |
-| Central pressure error · 485 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa | 7.4 hPa |
-| Pressure curve similarity (higher is better) | 0.55 | 0.46 | 0.66 | 0.61 |
+| Route error, mean of +6 to +120 h | 228 km | 359 km | 240 km | 131 km |
+| Route error at +24 h | 116 km | 172 km | 123 km | 76 km |
+| Route error at +72 h | 326 km | 538 km | 341 km | 174 km |
+| Route error at +120 h | 663 km | 984 km | 709 km | 366 km |
+| Direction error of 6-hour motion | 26.3° | 35.9° | 33.4° | 27.9° |
+| Speed error of 6-hour motion | 7.7 km/h | 10.0 km/h | 10.0 km/h | 7.3 km/h |
+| Central pressure error · 570 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa | 7.4 hPa |
+| Pressure curve similarity (higher is better) | 0.56 | 0.45 | 0.64 | 0.61 |
 
-On route, Google DeepMind is first, NOAA GFS second and 1.3 third: 1.3 is 67 km behind DeepMind (95% interval 50 to 85) and 22 km behind GFS (+1 to +41), and 107 km ahead of 1.2. 1.3 holds the direction and the speed of motion best of all. GFS is ahead on central pressure after the first day. DeepMind is WeatherNext Cyclones Mini, one member, trained through 2023 and started from ERA5; it has forecasts for 492 of the 582 forecasts of this period, so every model is scored on those 492. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS and DeepMind are shown for comparison only and are never an input.
+The TrackFormer and GFS columns use all 582 forecasts and every lead: 1.3 is level with GFS (difference -12 km, 95% interval -54 to +23) and 130 km ahead of 1.2, and holds the direction and speed of motion best. GFS is ahead on central pressure after the first day. Google DeepMind is WeatherNext Cyclones Mini, one member, trained through 2023 and started from ERA5; its column covers the 492 forecasts and the leads its tracker has. On exactly those forecasts and leads DeepMind is first (131 km), GFS second (176 km) and 1.3 third (198 km, 67 km behind DeepMind, 95% interval 50 to 85). 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS and DeepMind are shown for comparison only and are never an input.
 
-TrackFormer 1.1 on the same 492 forecasts: route error 587 km over all leads and 1470 km at +120 h. 1.1 is told the storm position and its motion over the last six hours.
+TrackFormer 1.1 on the same 582 forecasts: route error 678 km over all leads and 1629 km at +120 h. 1.1 is told the storm position and its motion over the last six hours.
 
 ### Weather maps of the whole globe
 
