@@ -179,7 +179,7 @@ Root-mean-square error against the GFS analysis of the verifying time, so the tr
 
 Six-hour rain over the West Pacific box on 0.5° cells, against NOAA CMORPH satellite rain (public up to 30 June 2026, which sets the end of this benchmark). Hit score = cells where rain of that size was both forecast and observed, divided by cells where it was forecast or observed, × 100.
 
-Scripts and scores: [`evaluation/unseen_2024_2026/`](../../evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext on the same forecasts is being run and will be added.
+A comparison with Google DeepMind WeatherNext on the same forecasts is being run and will be added.
 
 ### Released daily benchmark (270 storms)
 <!--/UNSEEN2426-->

@@ -2,7 +2,7 @@
 
 TrackFormer 1.2 evolves Western Pacific pressure and winds every six hours, then reads the typhoon track and central pressure from the same moving pressure core through +120 h.
 
-**[Complete training manual · PDF](../../docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** · [Model input/output guide](README.md) · [Reference and protocols](../../docs/REFERENCE.md)
+**[Complete training manual · PDF](../../docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** · [Model input/output guide](README.md) · Reference and protocols
 
 ### See the 1.2 forecast: Mangkhut (2018)
 
@@ -21,7 +21,7 @@ Completed **1,473 daily starts / 270 storms**, all twenty +6 to +120 h leads. Co
 | Six-hour track-direction error | 34.96° | 39.76° |
 | Central-pressure MAE · JMA | 12.84 hPa | 10.20 hPa |
 
-Pressure uses **134 starts / 40 storms / 2,637 common valid records**, a subset of the same 270 storms. This does not imply the other storms lack observations. Errors are averaged within starts, then within storms, then equally across storms. For the strict 2025–2026 subset, **Mini is better on track: 258.7 km versus 469.4 km**, 61 starts / 18 storms. Historical overlap and unequal inputs/member counts limit interpretation. [Full results and period breakdowns](../../docs/REFERENCE.md#docs-deepmind-daily-benchmark-md) · [Machine-readable scores](../../evaluation/deepmind_daily/benchmark.json).
+Pressure uses **134 starts / 40 storms / 2,637 common valid records**, a subset of the same 270 storms. This does not imply the other storms lack observations. Errors are averaged within starts, then within storms, then equally across storms. For the strict 2025–2026 subset, **Mini is better on track: 258.7 km versus 469.4 km**, 61 starts / 18 storms. Historical overlap and unequal inputs/member counts limit interpretation. Full results and period breakdowns · Machine-readable scores.
 
 ### Run a 1.2 forecast
 
@@ -49,7 +49,7 @@ Nine historical weather analyses initialize a basin state and a moving pressure 
 
 The **[single 106-page PDF](../../docs/TrackFormer_1.2_Training_and_Reproducibility.pdf)** contains the complete available data process, architecture, active losses, sampler, optimizer, curriculum, validation, checkpoint/resume behavior, records and reproduction commands, plus 40 original text-source/provenance files and an embedded exact-source ZIP.
 
-The original training code remains in `training/trackformer_1_2/`. Exact arrays, masks, warm start and full selected optimizer checkpoint are [public on Hugging Face](https://huggingface.co/euler314/typhoon-predict/tree/main/training/trackformer_1_2); `download_assets.py` verifies hashes without tokens or Drive permissions. Fitting years are **2000–2021**, validation **2022–2023**, original test **2024–2025**: 13,949 / 1,041 / 1,195 windows, with 800 / 100 / 100 native-pressure subsets. Nine analyses span −48 to 0 h. Future fields and observations are targets only.
+The training method is described in the PDF. Exact arrays, masks, warm start and full selected optimizer checkpoint are [public on Hugging Face](https://huggingface.co/euler314/typhoon-predict/tree/main/training/trackformer_1_2); `download_assets.py` verifies hashes without tokens or Drive permissions. Fitting years are **2000–2021**, validation **2022–2023**, original test **2024–2025**: 13,949 / 1,041 / 1,195 windows, with 800 / 100 / 100 native-pressure subsets. Nine analyses span −48 to 0 h. Future fields and observations are targets only.
 
 The selected report checkpoint is epoch 4; epoch 2 has the minimum saved validation loss. Its recorded 4,384 optimizer updates are compatible with effective batch 16 under the published four-epoch sampler, while the archived notebook recipe uses batch 10. The PDF distinguishes that inference from the missing original argv/runtime and raw IBTrACS snapshot ID. No bitwise full retraining is claimed.
 

@@ -102,7 +102,7 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model. The dark bar in each chart is the better model.
 
-On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores) · scripts and scores: [`evaluation/unseen_2024_2026/`](evaluation/unseen_2024_2026/). A comparison with Google DeepMind WeatherNext is being run and will be added.
+On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores). A comparison with Google DeepMind WeatherNext is being run and will be added.
 
 ### The same benchmarks relative to NOAA GFS
 
@@ -132,7 +132,7 @@ Scored against the GFS analysis of the verifying time, which favours GFS.
 
 A second, larger benchmark: every Western Pacific storm of 1980–2026 that reached tropical-storm strength (1,280 storms, 771 of them typhoons), one forecast per storm per day, 11,098 forecasts. Each period is marked with what the models had seen, because only unseen seasons are a test.
 
-Mean route error, +6 to +120 h, on the seasons 1.3 has not seen: 231 km in 2022–2023 (1.2 398, GFS 237) and 228 km in 2024–2026 (1.2 360, GFS 240). On its training years (1980–2019) 1.3 scores 177–201 km, which is not a test. On the unseen seasons 1.3 is level with GFS (difference −12 km, 95% interval −54 to +23) and 131 km ahead of 1.2. [Rules, pressure scores and limits](models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md) · [every storm (CSV)](evaluation/all_typhoons_1980_2026/storms.csv).
+Mean route error, +6 to +120 h, on the seasons 1.3 has not seen: 231 km in 2022–2023 (1.2 398, GFS 237) and 228 km in 2024–2026 (1.2 360, GFS 240). On its training years (1980–2019) 1.3 scores 177–201 km, which is not a test. On the unseen seasons 1.3 is level with GFS (difference −12 km, 95% interval −54 to +23) and 131 km ahead of 1.2. [Rules, pressure scores and limits](models/trackformer_1_3/BENCHMARK_ALL_TYPHOONS.md) · every storm (CSV).
 
 ## Run a 1.3 forecast
 
@@ -152,17 +152,14 @@ The weights (107 MB) are in `models/trackformer_1_3/weights/`, stored with Git L
 | --- | --- |
 | `models/trackformer_1_3/` | TrackFormer 1.3: run scripts, weights, example inputs, model guide |
 | [`docs/TrackFormer_1.3_Model_and_Benchmark.pdf`](docs/TrackFormer_1.3_Model_and_Benchmark.pdf) | TrackFormer 1.3 model guide, diagrams and the 2024–2026 benchmark as one PDF |
-| `evaluation/unseen_2024_2026/` | Scores and scripts of the 2024–2026 benchmark (typhoons, global maps, rain) |
 | Hugging Face | [TrackFormer collection](https://huggingface.co/collections/euler314/trackformer-6b15798cd5d5a1aeb69dc8c9): [1.3](https://huggingface.co/euler314/trackformer-1.3) (latest) · [1.2](https://huggingface.co/euler314/trackformer-1.2) · [1.1](https://huggingface.co/euler314/trackformer-1.1) |
 | `models/trackformer_1_2_field/` | TrackFormer 1.2 (previous release): [release page](models/trackformer_1_2_field/RELEASE_1_2.md), inference code and pressure-map tools |
-| `training/trackformer_1_2/` | TrackFormer 1.2 original trainer, data utilities, configuration, asset hashes and tests |
-| `evaluation/` | Saved scores, support, audits and provenance |
-| `release_tools/` | Export, benchmark, plotting and publication utilities |
+| `release_tools/` | Scripts of the automatic TrackFormer 1.2 forecast workflows |
 | `docs/` | 1.3 showcase pictures and video, 1.2 training PDF, one reference document, figures and one archived documentation snapshot |
 
 ## Open access and contribution
 
-Project code and weights use [MIT](LICENSE), including commercial use, modification and redistribution. Downloads are public and ungated. Upstream weather data retain their own attribution/terms. [Licensing and openness](docs/REFERENCE.md#openness-md) · [Contribution guide](docs/REFERENCE.md#contributing-md) · [Citation](CITATION.cff).
+Project code and weights use [MIT](LICENSE), including commercial use, modification and redistribution. Downloads are public and ungated. Upstream weather data retain their own attribution/terms. Licensing and openness · Contribution guide · [Citation](CITATION.cff).
 
 Fork the repository or submit an issue/pull request with the exact model/data revision and relevant checks. Preserve causal inputs, masks, and matched evaluation support.
 

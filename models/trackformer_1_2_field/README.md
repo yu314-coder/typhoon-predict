@@ -1,6 +1,6 @@
 # TrackFormer 1.2 · model input and output guide
 
-[Project overview](../../README.md) · [Complete training manual (PDF)](../../docs/TrackFormer_1.2_Training_and_Reproducibility.pdf) · [Protocols and reference](../../docs/REFERENCE.md)
+[Project overview](../../README.md) · [Complete training manual (PDF)](../../docs/TrackFormer_1.2_Training_and_Reproducibility.pdf) · Protocols and reference
 
 This guide covers **one clean forecast from the released pressure-field model**. It explains how to supply a prepared input packet, export the predicted pressure/track arrays and render them. The model does not download or construct raw-weather inputs for you. The training process is documented in the single PDF above.
 
@@ -117,7 +117,7 @@ The renderer shows the basin and actual moving core using one scale: blue low pr
 
 `maximum_wind_auxiliary_kt` is an existing supervised scalar, accompanied by a numerical/domain `_valid` mask. That mask is not a demonstration of calibrated surface-wind skill.
 
-Experimental `pressure_wind_estimate_kt`, `rmw_estimate_km`, and `r34_estimate_km` / `r50_estimate_km` / `r64_estimate_km` are pressure-derived, circular-equivalent diagnostics, not a trained radius head or observed quadrant radii. Each has a matching `_valid` mask. If it is false, stored zero is padding. `wind_estimation_json` records assumptions and unavailable reasons. [Diagnostic method and validation limits](../../docs/REFERENCE.md#models-trackformer-1-2-field-wind-estimation-md).
+Experimental `pressure_wind_estimate_kt`, `rmw_estimate_km`, and `r34_estimate_km` / `r50_estimate_km` / `r64_estimate_km` are pressure-derived, circular-equivalent diagnostics, not a trained radius head or observed quadrant radii. Each has a matching `_valid` mask. If it is false, stored zero is padding. `wind_estimation_json` records assumptions and unavailable reasons. Diagnostic method and validation limits.
 
 ## Common problems
 
@@ -131,4 +131,4 @@ Experimental `pressure_wind_estimate_kt`, `rmw_estimate_km`, and `r34_estimate_k
 | Different from the website mean | Match checkpoint, issue time, data source and one-member versus 50-member policy first. |
 | Need rainfall | Released 1.2 has no rainfall head or humidity input. Later rainfall experiments are separate. |
 
-For measured development results use the [main scorecard](RELEASE_1_2.md#12-results-in-the-research-report), [common-support benchmark](../../evaluation/deepmind_daily/benchmark.json) and [reference](../../docs/REFERENCE.md). For fitting cutoffs, batch-size evidence, losses and reproduction use the single training PDF. Research results do not establish operational warning reliability or newly resolved 20 km observations.
+For measured development results use the [main scorecard](RELEASE_1_2.md#12-results-in-the-research-report), common-support benchmark and reference. For fitting cutoffs, batch-size evidence, losses and reproduction use the single training PDF. Research results do not establish operational warning reliability or newly resolved 20 km observations.

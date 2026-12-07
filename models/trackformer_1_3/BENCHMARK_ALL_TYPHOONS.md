@@ -100,4 +100,3 @@ Every Western Pacific storm of the 1980–2026 seasons that reached tropical-sto
 
 ## Files
 
-Per-storm results for all 1,280 storms: [`storms.csv`](../../evaluation/all_typhoons_1980_2026/storms.csv). All numbers: [`scores.json`](../../evaluation/all_typhoons_1980_2026/scores.json). The scripts beside them (`run_13.py`, `run_12.py`, `fetch_gfs.py`, `score.py`, `figure.py`) are the ones that were run; they read the project's data archives, which are not in this repository.
