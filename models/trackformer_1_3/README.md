@@ -131,55 +131,53 @@ Diagrams of the data needed, the forecast flow and the training of each part are
 <!--UNSEEN2426-->
 ### 2024–2026: every forecast of the unseen seasons
 
-![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm, for TrackFormer 1.3, 1.2 and NOAA GFS on the storms of 2024–2026](../../docs/trackformer_1_3_unseen_typhoons.png)
+![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm, for TrackFormer 1.3, 1.2, 1.1, NOAA GFS and Google DeepMind on the storms of 2024–2026](../../docs/trackformer_1_3_unseen_typhoons.png)
 
 Every result here is from **2024–2026**, the seasons after the training and tuning years of every model, so no model has seen these storms. One forecast per storm per day at 00 UTC; the same forecasts for every model in a row; each storm counts once.
 
-| Typhoons · 582 forecasts of 83 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS |
-| --- | ---: | ---: | ---: |
-| Route error, mean of +6 to +120 h | 228 km | 359 km | 240 km |
-| Route error at +24 h | 116 km | 172 km | 123 km |
-| Route error at +72 h | 326 km | 538 km | 341 km |
-| Route error at +120 h | 663 km | 984 km | 709 km |
-| Direction error of 6-hour motion | 26.3° | 35.9° | 33.4° |
-| Speed error of 6-hour motion | 7.7 km/h | 10.0 km/h | 10.0 km/h |
-| Central pressure error · 570 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa |
-| Pressure curve similarity (higher is better) | 0.56 | 0.45 | 0.64 |
+| Typhoons · 492 forecasts of 79 storms · lower is better | TrackFormer 1.3 | TrackFormer 1.2 | NOAA GFS | Google DeepMind |
+| --- | ---: | ---: | ---: | ---: |
+| Route error, mean of +6 to +120 h | 198 km | 305 km | 176 km | 131 km |
+| Route error at +24 h | 109 km | 158 km | 96 km | 76 km |
+| Route error at +72 h | 285 km | 486 km | 267 km | 174 km |
+| Route error at +120 h | 578 km | 828 km | 451 km | 366 km |
+| Direction error of 6-hour motion | 26.1° | 35.1° | 29.4° | 27.9° |
+| Speed error of 6-hour motion | 6.9 km/h | 8.9 km/h | 8.5 km/h | 7.3 km/h |
+| Central pressure error · 485 forecasts | 7.7 hPa | 9.8 hPa | 6.2 hPa | 7.4 hPa |
+| Pressure curve similarity (higher is better) | 0.55 | 0.46 | 0.66 | 0.61 |
 
-On route, 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2; it holds the direction of motion better than both. GFS is still ahead on central pressure after the first day. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS is shown for comparison only and is never an input.
+On route, Google DeepMind is first, NOAA GFS second and 1.3 third: 1.3 is 67 km behind DeepMind (95% interval 50 to 85) and 22 km behind GFS (+1 to +41), and 107 km ahead of 1.2. 1.3 holds the direction and the speed of motion best of all. GFS is ahead on central pressure after the first day. DeepMind is WeatherNext Cyclones Mini, one member, trained through 2023 and started from ERA5; it has forecasts for 492 of the 582 forecasts of this period, so every model is scored on those 492. 1.3 is not told where the storm is; 1.2 and 1.3 are told the analysed central pressure at issue time. GFS and DeepMind are shown for comparison only and are never an input.
 
-TrackFormer 1.1 on the same 582 forecasts: route error 678 km over all leads and 1629 km at +120 h. 1.1 is told the storm position and its motion over the last six hours.
+TrackFormer 1.1 on the same 492 forecasts: route error 587 km over all leads and 1470 km at +120 h. 1.1 is told the storm position and its motion over the last six hours.
 
 ### Weather maps of the whole globe
 
-![Error against forecast lead of eleven global fields for TrackFormer 1.3 and NOAA GFS](../../docs/trackformer_1_3_unseen_maps.png)
+![Error against forecast lead of eleven global fields for TrackFormer 1.3, NOAA GFS and Google DeepMind](../../docs/trackformer_1_3_unseen_maps.png)
 
-| 409 issue times · error at +24 / +72 / +120 h | TrackFormer 1.3 | NOAA GFS |
-| --- | ---: | ---: |
-| Sea-level pressure (hPa) | 2.05 / 3.50 / 4.92 | 0.70 / 1.98 / 3.75 |
-| 10 m wind (m/s) | 2.60 / 3.67 / 4.61 | 1.70 / 3.16 / 4.59 |
-| 850 hPa wind (m/s) | 2.61 / 4.26 / 5.67 | 1.40 / 3.35 / 5.41 |
-| 500 hPa wind (m/s) | 3.62 / 6.03 / 8.12 | 1.85 / 4.63 / 7.56 |
-| 200 hPa wind (m/s) | 5.22 / 8.04 / 10.90 | 2.87 / 6.23 / 9.86 |
-| 500 hPa height (m) | 14.81 / 30.98 / 48.50 | 4.93 / 17.34 / 36.34 |
+| 409 issue times · error at +24 / +72 / +120 h | TrackFormer 1.3 | NOAA GFS | Google DeepMind |
+| --- | ---: | ---: | ---: |
+| Sea-level pressure (hPa) | 2.05 / 3.50 / 4.92 | 0.70 / 1.98 / 3.75 | 2.27 / 2.70 / 3.98 |
+| 10 m wind (m/s) | 2.60 / 3.67 / 4.61 | 1.70 / 3.16 / 4.59 | 2.21 / 3.10 / 4.43 |
+| 850 hPa wind (m/s) | 2.61 / 4.26 / 5.67 | 1.40 / 3.35 / 5.41 | 1.97 / 3.24 / 5.23 |
+| 500 hPa wind (m/s) | 3.62 / 6.03 / 8.12 | 1.85 / 4.63 / 7.56 | 2.58 / 4.61 / 7.31 |
+| 200 hPa wind (m/s) | 5.22 / 8.04 / 10.90 | 2.87 / 6.23 / 9.86 | 3.67 / 5.99 / 8.93 |
+| 500 hPa height (m) | 14.81 / 30.98 / 48.50 | 4.93 / 17.34 / 36.34 | 6.58 / 16.06 / 34.27 |
 
-Root-mean-square error against the GFS analysis of the verifying time, so the truth favours GFS. GFS is ahead on every field; the gap is widest on the first day and narrowest for wind at +120 h. 1.3 makes these maps from GFS current-weather files of the issue time and the 18 hours before it, in about ten seconds on a laptop.
+Root-mean-square error against the GFS analysis of the verifying time, so the truth favours GFS; DeepMind starts from ERA5, so its first-day errors include the difference between the two analyses. GFS and DeepMind are ahead of 1.3 on every field; the gap is widest on the first day and narrowest for wind at +120 h. 1.3 makes these maps from GFS current-weather files of the issue time and the 18 hours before it, in about ten seconds on a laptop.
 
 ### Rain
 
-![Rain amount error, mean rain and placement scores by forecast day for TrackFormer 1.3 and NOAA GFS](../../docs/trackformer_1_3_unseen_rain.png)
+![Rain amount error, mean rain and placement scores by forecast day for TrackFormer 1.3, NOAA GFS and Google DeepMind](../../docs/trackformer_1_3_unseen_rain.png)
 
-| 304 issue times, May 2024 – June 2026 · all five days | TrackFormer 1.3 | NOAA GFS |
-| --- | ---: | ---: |
-| Rain amount error (mm per 6 h, lower is better) | 3.82 | 4.56 |
-| Hit score, 1 mm or more (higher is better) | 35.2 | 32.1 |
-| Hit score, 5 mm or more (higher is better) | 21.7 | 21.8 |
-| Hit score, 10 mm or more (higher is better) | 12.3 | 15.3 |
-| Hit score, 25 mm or more (higher is better) | 4.0 | 8.2 |
+| 304 issue times, May 2024 – June 2026 · all five days | TrackFormer 1.3 | NOAA GFS | Google DeepMind |
+| --- | ---: | ---: | ---: |
+| Rain amount error (mm per 6 h, lower is better) | 3.82 | 4.56 | 4.08 |
+| Hit score, 1 mm or more (higher is better) | 35.2 | 32.1 | 36.0 |
+| Hit score, 5 mm or more (higher is better) | 21.7 | 21.8 | 25.0 |
+| Hit score, 10 mm or more (higher is better) | 12.3 | 15.3 | 18.2 |
+| Hit score, 25 mm or more (higher is better) | 4.0 | 8.2 | 8.8 |
 
-Six-hour rain over the West Pacific box on 0.5° cells, against NOAA CMORPH satellite rain (public up to 30 June 2026, which sets the end of this benchmark). Hit score = cells where rain of that size was both forecast and observed, divided by cells where it was forecast or observed, × 100.
-
-A comparison with Google DeepMind WeatherNext on the same forecasts is being run and will be added.
+Six-hour rain over the West Pacific box on 0.5° cells, against NOAA CMORPH satellite rain (public up to 30 June 2026, which sets the end of this benchmark). Hit score = cells where rain of that size was both forecast and observed, divided by cells where it was forecast or observed, × 100. DeepMind rain is one member on a 1° grid, brought to the cells by linear interpolation.
 
 ### Released daily benchmark (270 storms)
 <!--/UNSEEN2426-->

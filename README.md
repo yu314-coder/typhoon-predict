@@ -102,17 +102,17 @@ training scripts are in [`models/trackformer_1_3/sealed/`](models/trackformer_1_
 
 Every result is from **2024–2026**, the seasons after the training and tuning years of every model. One forecast per storm per day at 00 UTC, the same forecasts for every model. The dark bar in each chart is the better model.
 
-On typhoon routes 1.3 is level with the operational NOAA GFS forecast (difference -12 km, 95% interval -55 to +23) and 130 km ahead of 1.2, and it holds the direction and speed of motion better than both. It is ahead of GFS on rain amount and light rain. GFS is ahead on central pressure, heavy rain and the global maps, most clearly on pressure. 1.3 is not told where the storm is. GFS is shown for comparison only and is never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores). A comparison with Google DeepMind WeatherNext is being run and will be added.
+On typhoon routes Google DeepMind is first (131 km), NOAA GFS second (176 km) and 1.3 third (198 km), 107 km ahead of 1.2. 1.3 holds the direction and speed of motion best and has the lowest rain amount error. GFS is best on central pressure; DeepMind is best on rain placement and on wind; both are ahead of 1.3 on the global maps. 1.3 is not told where the storm is. GFS and DeepMind (WeatherNext Cyclones Mini, one member, trained through 2023) are shown for comparison only and are never an input. Full tables: [model guide](models/trackformer_1_3/README.md#scores).
 
 ### The same benchmarks relative to NOAA GFS
 
-![TrackFormer 1.3 relative to NOAA GFS = 100 on every benchmark](docs/trackformer_1_3_unseen_scorecard.png)
+![TrackFormer 1.3 and Google DeepMind relative to NOAA GFS = 100 on every benchmark](docs/trackformer_1_3_unseen_scorecard.png)
 
 ### Typhoons, lead by lead
 
 ![Route error, central pressure error and direction of motion against forecast lead, and one dot per storm](docs/trackformer_1_3_unseen_typhoons.png)
 
-All 582 forecasts, every TrackFormer release: route error 678 km for 1.1, 359 km for 1.2, 228 km for 1.3 (GFS 240 km).
+All 492 forecasts, every TrackFormer release: route error 587 km for 1.1, 305 km for 1.2, 198 km for 1.3 (GFS 176 km, DeepMind 131 km).
 
 ### Rain
 
@@ -122,7 +122,7 @@ Six-hour rain over 0–60°N, 100–180°E against NOAA CMORPH satellite rain, M
 
 ### Global weather maps
 
-![Error against forecast lead of eleven global fields for TrackFormer 1.3 and NOAA GFS](docs/trackformer_1_3_unseen_maps.png)
+![Error against forecast lead of eleven global fields for TrackFormer 1.3, NOAA GFS and Google DeepMind](docs/trackformer_1_3_unseen_maps.png)
 
 Scored against the GFS analysis of the verifying time, which favours GFS.
 
