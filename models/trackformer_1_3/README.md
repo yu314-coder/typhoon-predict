@@ -114,10 +114,17 @@ central pressure, not wind: wind and class are computed from the pressure with t
 
 The script also writes the pressure map that goes with the routes, next to `routes.json`
 (`routes.storm_map.npz`; `--storm-map PATH` to choose the file, `--no-storm-map` to skip):
-`slp_hpa_with_storms` (20 × 250 × 330, 0–60°N 100–180°E) is the model's pressure map with every
-forecast storm drawn in at its forecast position and central pressure. Use this map, not
-`slp_hpa` of `predict.py`, whenever a map is shown together with a route or a pressure curve:
-the 2.5° map alone cannot hold a typhoon core (a 920 hPa storm shows as about 990 hPa).
+`slp_hpa_with_storms_global` (20 × 361 × 720, whole globe at 0.5°, first longitude 0°E) and
+`slp_hpa_with_storms` (20 × 250 × 330, 0–60°N 100–180°E at 0.25°) are the model's pressure map
+with every forecast storm drawn in at its forecast position and central pressure. Draw
+pressure maps from this file, not from `slp_hpa` of `predict.py`: the 2.5° map alone cannot
+hold a typhoon core (a 920 hPa storm shows as about 990 hPa).
+
+```bash
+python plot_storm_map.py routes.json routes.storm_map.npz 48 map_048h.png
+```
+
+draws the whole globe and the storm area for one lead (needs matplotlib).
 
 The two outputs cannot disagree unnoticed. Before anything is written the script checks, for
 every storm and lead, that the map minimum equals `pressure_hpa` at the forecast position, and
@@ -246,6 +253,7 @@ Other parts, on the validation years 2020–21 (933 issue times): global 10 m wi
 | Path | Content |
 |---|---|
 | `predict.py`, `predict_rain.py`, `predict_storm.py` | the three run scripts |
+| `plot_storm_map.py` | draws the whole-globe pressure map with the forecast storms from the storm script's output |
 | `storm_map.py`, `test_storm_map.py` | pressure map with the storm drawn in, one-minute wind and class from central pressure, the check that map and routes agree, and its test |
 | `model.py`, `inputs.py` | network definitions; conversion of analyses to network inputs |
 | `weights/` | `trackformer-1.3.pt` (maps, ground, route heads, pressure step), `trackformer-1.3-fine-temperature.pt`, `trackformer-1.3-rain.pt` |

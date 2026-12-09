@@ -230,7 +230,7 @@ def main():
     ap.add_argument('output')
     ap.add_argument('--forecast', help='forecast.npz of predict.py for the same issue time (otherwise the maps are run here)')
     ap.add_argument('--save-forecast', help='also write the maps forecast made here')
-    ap.add_argument('--storm-map', help='where to write the Western Pacific pressure maps with every storm drawn in (0.25 degrees; default: OUTPUT with the ending .storm_map.npz)')
+    ap.add_argument('--storm-map', help='where to write the pressure maps with every storm drawn in (whole globe 0.5 degrees and Western Pacific 0.25 degrees; default: OUTPUT with the ending .storm_map.npz)')
     ap.add_argument('--no-storm-map', action='store_true', help='do not write the storm map')
     args = ap.parse_args()
     out = Path(args.output).resolve()
@@ -245,11 +245,11 @@ def main():
         with np.load(args.forecast, allow_pickle=False) as z:
             if int(z['issue_seconds']) != stamp:
                 raise SystemExit('forecast and storm inputs have different issue times')
-            box = z['box']
+            box = z['box']; world = z['slp_hpa']
     else:
         maps, _, _ = prepare(an, const, False)
         fields = weather_run.run(stamp, maps, None, None, const, 'cpu')
-        box = fields['box']
+        box = fields['box']; world = fields['slp_hpa']
         if extra:
             np.savez_compressed(extra, **weather_run.coordinates(stamp), **fields)
     result = infer(stamp, box, an, fixes, const)
@@ -262,9 +262,17 @@ def main():
         lat = np.linspace(60, 0, slp.shape[1]); lon = np.linspace(100, 180, slp.shape[2])
         for i in range(len(LEADS)):
             slp[i] = storm_map.with_storms(slp[i], lat, lon, [(r['points'][i + 1][1], r['points'][i + 1][2], r['pressure_hpa'][i]) for r in result['routes'] if 'pressure_hpa' in r])
-        maps = dict(issue_seconds=np.int64(stamp), lead_hours=np.array(LEADS), latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'))
-        result['storm_map'] = dict(file=target.name, field='slp_hpa_with_storms', check=storm_map.check(result, maps),
-                                   note='Use this map with these routes. slp_hpa of predict.py is the 2.5 degree map without storm cores: a typhoon shows there tens of hPa too shallow.')
+        # The whole globe at 0.5 degrees with the same storms drawn in (the 2.5 degree global map of predict.py, first longitude 40E, brought to 0E and refined).
+        from scipy.ndimage import map_coordinates
+        glat = np.arange(90, -90.01, -0.5); glon = np.arange(0, 360, 0.5); rows = np.repeat(((90 - glat) / 2.5)[:, None], len(glon), 1); cols = np.repeat((((glon - 40) % 360) / 2.5)[None, :] + 4, len(glat), 0)
+        globe = np.stack([map_coordinates(np.pad(a, ((0, 0), (4, 4)), mode='wrap'), (rows, cols), order=3, mode='nearest') for a in np.asarray(world, dtype='f8')])
+        for i in range(len(LEADS)):
+            globe[i] = storm_map.with_storms(globe[i], glat, glon, [(r['points'][i + 1][1], r['points'][i + 1][2], r['pressure_hpa'][i]) for r in result['routes'] if 'pressure_hpa' in r])
+        maps = dict(issue_seconds=np.int64(stamp), lead_hours=np.array(LEADS), latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'),
+                    latitude_global=glat.astype('f4'), longitude_global=glon.astype('f4'), slp_hpa_with_storms_global=globe.astype('f4'))
+        result['storm_map'] = dict(file=target.name, field='slp_hpa_with_storms_global', field_western_pacific='slp_hpa_with_storms',
+                                   check=storm_map.check(result, dict(latitude=glat, longitude=glon, slp_hpa_with_storms=globe)), check_western_pacific=storm_map.check(result, maps),
+                                   note='Draw pressure maps from this file: slp_hpa_with_storms_global (whole globe, 0.5 degrees) or slp_hpa_with_storms (Western Pacific, 0.25 degrees). slp_hpa of predict.py is the 2.5 degree map without storms: a typhoon shows there tens of hPa too shallow.')
         np.savez_compressed(target, **maps)
     out.write_text(json.dumps(result, indent=1, allow_nan=False) + '\n')
     for r in result['routes']:
