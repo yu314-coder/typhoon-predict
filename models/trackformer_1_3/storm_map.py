@@ -4,9 +4,8 @@ The weather maps of TrackFormer 1.3 are on a 2.5 degree grid, which cannot hold 
 The storm step gives the two numbers the map lacks: where the centre is and how deep it is. `with_storm_core` draws those into the map, so the map minimum
 is the forecast central pressure at the forecast position. Away from the storm the map is unchanged.
 
-The shape of the core (how pressure rises with distance from the centre) is not a model output. It is the standard Holland (1980) profile,
-p(r) = pc + (p_outer - pc) * exp(-(Rm / r) ** B), with the shape B from Holland (1980) and the size Rm chosen so that the drawn storm holds the same missing air as the broad low the coarse map shows in its place
-and the one-minute wind from the wind-pressure relation in `one_minute_wind_kt`. Use the map for display, not as a forecast of wind radii.
+The shape of the storm (how pressure rises with distance from the centre) is not a model output. It is the mean shape of real storms of the same
+central pressure on analysed maps (table SHAPE below). Use the map for display, not as a forecast of wind radii.
 """
 import numpy as np
 
@@ -31,55 +30,45 @@ def distance_km(lat, lon, lat0, lon0):
 RADII = np.arange(0.0, 851.0, 50.0)   # km, rings on which the map's own low is measured
 
 
-def _profile(r, rm, b):
-    """Share of the central pressure deficit that remains at distance r (Holland 1980): 1 at the centre, 0 far away."""
-    return 1.0 - np.exp(-(rm / np.maximum(r, 1e-3)) ** b)
+# Shape of real storms: share of the central pressure deficit still present at a distance from the centre, mean of 11,950 analysed storm times
+# (ERA5 0.25 degree sea-level pressure around Western Pacific best-track positions, 1980-2019), by central pressure. Deeper storms are tighter.
+SHAPE_KM = np.array([0, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600.0])
+SHAPE_HPA = np.array([911.3, 934.0, 950.6, 965.5, 980.8, 994.8])
+SHAPE = np.array([[1, .298, .219, .153, .109, .081, .060, .044, .032, .022, .013, 0],
+                  [1, .380, .289, .205, .147, .109, .081, .060, .043, .029, .018, 0],
+                  [1, .449, .349, .254, .185, .137, .103, .076, .055, .037, .023, 0],
+                  [1, .511, .416, .318, .241, .183, .139, .104, .075, .052, .031, 0],
+                  [1, .573, .491, .399, .319, .252, .197, .151, .111, .077, .048, 0],
+                  [1, .597, .524, .438, .357, .287, .227, .175, .131, .091, .057, 0]])
 
 
-def core_shape(ring_mean_hpa, central_pressure_hpa, storm_lat):
-    """ring_mean_hpa: mean map pressure on circles of RADII km around the forecast centre. Returns None when the forecast is not deeper than the map,
-    else (outer pressure, the map's own low on RADII, Rm, B). Rm is chosen so that the drawn storm holds the same missing air as the low it replaces."""
-    m = np.asarray(ring_mean_hpa, dtype=float); pc = float(central_pressure_hpa)
-    if not np.isfinite(pc) or not np.isfinite(m).all(): return None
-    outer = float(m[(RADII >= 500) & (RADII <= 700)].mean())
-    if pc >= outer - 1: return None
-    bowl = np.minimum(m - outer, 0.0) * np.clip((850.0 - RADII) / 250.0, 0, 1)   # hPa, zero or negative
-    v = float(one_minute_wind_kt(pc)) * 0.5144
-    b = float(np.clip(1.15 * np.e * v * v / ((outer - pc) * 100), 1.0, 1.5))       # Holland (1980), air density 1.15 kg/m3
-    rr = np.arange(2.5, 850, 5.0); taper = np.clip((850.0 - rr) / 250.0, 0, 1)
-    want = float((-np.interp(rr, RADII, bowl) * rr).sum())                        # missing air of the map's low (hPa km2 / 2 pi / 5)
-    lo, hi = 8.0, 150.0
-    for _ in range(40):
-        rm = (lo + hi) / 2
-        if ((outer - pc) * _profile(rr, rm, b) * taper * rr).sum() > want: hi = rm
-        else: lo = rm
-    return outer, bowl, float(np.clip((lo + hi) / 2, 10.0, 120.0)), b
+def storm_shape(r_km, central_pressure_hpa):
+    """Share of the central deficit at distance r_km: 1 at the centre, 0 from 600 km. Inside 100 km, where the 0.25 degree maps are too smooth to measure a deep core, a smooth curve joins the centre to the measured value at 100 km."""
+    row = np.array([np.interp(float(central_pressure_hpa), SHAPE_HPA, SHAPE[:, k]) for k in range(SHAPE.shape[1])]); r = np.asarray(r_km, dtype=float)
+    return np.where(r < 100, row[2] ** ((np.maximum(r, 0) / 100.0) ** 1.5), np.interp(r, SHAPE_KM, row))
 
 
 def with_storm_core(slp_hpa, lat, lon, storm_lat, storm_lon, central_pressure_hpa):
     """slp_hpa: (ny, nx) map on the 1-D axes lat, lon (use a grid of 0.25 degrees or finer). Returns the map with the storm drawn in.
-    The broad shallow low that the coarse map shows at the storm is taken out and the same missing air is put back as a storm of the forecast
-    central pressure, so the isobars close smoothly around the forecast centre. Nothing changes farther than 850 km from the centre,
-    or anywhere when the map is already as deep as the forecast."""
+    The broad shallow low that the coarse map shows at the storm is taken out and a storm of the forecast central pressure with the measured
+    shape of real storms (storm_shape) is put in its place, so the isobars close around the forecast centre as they do on an analysed map.
+    Nothing changes farther than 850 km from the centre, or anywhere when the map is already as deep as the forecast."""
     slp = np.asarray(slp_hpa, dtype=float); r = distance_km(np.asarray(lat, dtype=float)[:, None], np.asarray(lon, dtype=float)[None, :], storm_lat, storm_lon)
     if not np.isfinite(central_pressure_hpa) or r.min() > 60: return slp.copy()
-    ring = np.full(len(RADII), np.nan)
+    pc = float(central_pressure_hpa); ring = np.full(len(RADII), np.nan)
     for k, q in enumerate(RADII):
         sel = np.abs(r - q) < 25
         if sel.any(): ring[k] = slp[sel].mean()
-    ring[0] = slp[np.unravel_index(r.argmin(), r.shape)]
+    j = np.unravel_index(r.argmin(), r.shape); ring[0] = slp[j]
     if np.isnan(ring).any(): ring = np.interp(RADII, RADII[~np.isnan(ring)], ring[~np.isnan(ring)])
-    shape = core_shape(ring, central_pressure_hpa, storm_lat)
-    if shape is None: return slp.copy()
-    outer, bowl, rm, b = shape
-    r[np.unravel_index(r.argmin(), r.shape)] = 0.0   # the grid point nearest the centre carries the central pressure itself, whatever the grid spacing
-    taper = np.clip((850.0 - r) / 250.0, 0, 1)
-    ground = slp - np.interp(r, RADII, bowl)                                      # the map without its own low at the storm
-    centre = float(ground[np.unravel_index(r.argmin(), r.shape)])
-    if central_pressure_hpa >= centre - 1: return slp.copy()
-    out = ground - (centre - float(central_pressure_hpa)) * _profile(r, rm, b) * taper
-    near = r < 150
-    out[near] = np.maximum(out[near], float(central_pressure_hpa) + 0.004 * r[near])   # the forecast centre is the lowest point of its storm
+    outer = float(ring[(RADII >= 500) & (RADII <= 700)].mean())
+    if pc >= outer - 1: return slp.copy()
+    bowl = np.minimum(ring - outer, 0.0) * np.clip((850.0 - RADII) / 250.0, 0, 1)   # the map's own low at the storm, hPa, zero or negative
+    r[j] = 0.0                                                                      # the grid point nearest the centre carries the central pressure itself, whatever the grid spacing
+    ground = slp - np.interp(r, RADII, bowl)                                        # the map without its own low at the storm
+    if pc >= ground[j] - 1: return slp.copy()
+    out = ground - (ground[j] - pc) * storm_shape(r, pc)
+    near = r < 150; out[near] = np.maximum(out[near], pc + 0.004 * r[near])         # the forecast centre is the lowest point of its storm
     return out
 
 

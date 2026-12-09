@@ -124,10 +124,11 @@ every storm and lead, that the map minimum equals `pressure_hpa` at the forecast
 stops if not; the result is recorded under `storm_map.check` in `routes.json`. The same check
 runs on any pair of files with `python storm_map.py routes.json routes.storm_map.npz`, and
 `python test_storm_map.py` proves that a map without storm cores, a changed pressure curve and
-a wrong class are each refused. Position and depth of the storm are model output. The shape around the centre is not: the
-broad shallow low that the coarse map shows at the storm is taken out and the same amount of
-missing air is put back as a standard Holland (1980) profile, so the isobars close smoothly
-around the forecast centre.
+a wrong class are each refused. Position and depth of the storm are model output. The shape around the centre is not:
+the broad shallow low that the coarse map shows at the storm is taken out and a storm of the
+forecast central pressure is put in its place, with the mean shape of real storms of that
+depth (measured on 11,950 analysed storm times, 1980–2019; table in `storm_map.py`). A real
+storm can be wider or tighter than this mean.
 
 ## How the parts connect
 
