@@ -124,8 +124,10 @@ every storm and lead, that the map minimum equals `pressure_hpa` at the forecast
 stops if not; the result is recorded under `storm_map.check` in `routes.json`. The same check
 runs on any pair of files with `python storm_map.py routes.json routes.storm_map.npz`, and
 `python test_storm_map.py` proves that a map without storm cores, a changed pressure curve and
-a wrong class are each refused. Position and depth of the core are model output; the shape of
-the core around the centre is the standard Holland (1980) profile, not model output.
+a wrong class are each refused. Position and depth of the storm are model output. The shape around the centre is not: the
+broad shallow low that the coarse map shows at the storm is taken out and the same amount of
+missing air is put back as a standard Holland (1980) profile, so the isobars close smoothly
+around the forecast centre.
 
 ## How the parts connect
 

@@ -12,8 +12,8 @@ def case(rng, spacing):
         la, lo = rng.uniform(8, 40), rng.uniform(110, 170); pts = [[0, la, lo]]; pr = []
         for k in range(20):
             la += rng.uniform(-.2, .9); lo -= rng.uniform(-.3, 1.0); pts.append([6 * (k + 1), float(la), float(lo)]); pr.append(float(rng.uniform(890, 1004)))
-            slp[k] = storm_map.with_storm_core(slp[k], lat, lon, la, lo, pr[-1])
         routes.append(dict(name=name, points=pts, pressure_hpa=pr, wind_1min_kt=[round(float(w), 1) for w in storm_map.one_minute_wind_kt(pr)], category=[storm_map.storm_class(p) for p in pr]))
+    for k in range(20): slp[k] = storm_map.with_storms(slp[k], lat, lon, [(r['points'][k + 1][1], r['points'][k + 1][2], r['pressure_hpa'][k]) for r in routes])
     return dict(routes=routes), dict(latitude=lat, longitude=lon, slp_hpa_with_storms=slp)
 
 

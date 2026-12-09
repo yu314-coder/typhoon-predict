@@ -260,9 +260,8 @@ def main():
         target = Path(args.storm_map).resolve() if args.storm_map else out.with_suffix('.storm_map.npz')
         slp = np.stack([zoom(a, 10, order=3, grid_mode=False) for a in box[1:, 0] * const['std'][0] + const['mean'][0]])
         lat = np.linspace(60, 0, slp.shape[1]); lon = np.linspace(100, 180, slp.shape[2])
-        for r in result['routes']:
-            for i, p in enumerate(r.get('pressure_hpa', [])):
-                slp[i] = storm_map.with_storm_core(slp[i], lat, lon, r['points'][i + 1][1], r['points'][i + 1][2], p)
+        for i in range(len(LEADS)):
+            slp[i] = storm_map.with_storms(slp[i], lat, lon, [(r['points'][i + 1][1], r['points'][i + 1][2], r['pressure_hpa'][i]) for r in result['routes'] if 'pressure_hpa' in r])
         maps = dict(issue_seconds=np.int64(stamp), lead_hours=np.array(LEADS), latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'))
         result['storm_map'] = dict(file=target.name, field='slp_hpa_with_storms', check=storm_map.check(result, maps),
                                    note='Use this map with these routes. slp_hpa of predict.py is the 2.5 degree map without storm cores: a typhoon shows there tens of hPa too shallow.')
