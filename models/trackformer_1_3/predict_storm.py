@@ -20,6 +20,7 @@ import torch
 
 import predict as weather_run
 from inputs import prepare
+import storm_map
 
 HERE = Path(__file__).resolve().parent
 STEP = 21600
@@ -215,6 +216,9 @@ def infer(stamp, box, an, fixes, const):
         if environment is not None and fix.get('pressure_hpa') is not None:
             row['pressure_hpa'] = central_pressure(weights['pressure_step_1374'], track, start, stamp, float(fix['pressure_hpa']),
                                                    fix.get('pressure_hpa_12h_ago'), environment)
+            # Intensity ready to use: one-minute wind and class (TD, TS, C1-C5) that go with each central pressure.
+            row['wind_1min_kt'] = [round(float(w), 1) for w in storm_map.one_minute_wind_kt(row['pressure_hpa'])]
+            row['category'] = [storm_map.storm_class(p) for p in row['pressure_hpa']]
         result['routes'].append(row)
     return result
 
@@ -226,6 +230,7 @@ def main():
     ap.add_argument('output')
     ap.add_argument('--forecast', help='forecast.npz of predict.py for the same issue time (otherwise the maps are run here)')
     ap.add_argument('--save-forecast', help='also write the maps forecast made here')
+    ap.add_argument('--storm-map', help='also write the Western Pacific pressure maps with every storm core drawn in (0.25 degrees), so the map minimum is the forecast central pressure')
     args = ap.parse_args()
     out = Path(args.output).resolve()
     extra = Path(args.save_forecast).resolve() if args.save_forecast else None
@@ -248,6 +253,14 @@ def main():
             np.savez_compressed(extra, **weather_run.coordinates(stamp), **fields)
     result = infer(stamp, box, an, fixes, const)
     out.write_text(json.dumps(result, indent=1, allow_nan=False) + '\n')
+    if args.storm_map:
+        from scipy.ndimage import zoom
+        slp = np.stack([zoom(a, 10, order=3, grid_mode=False) for a in box[1:, 0] * const['std'][0] + const['mean'][0]])
+        lat = np.linspace(60, 0, slp.shape[1]); lon = np.linspace(100, 180, slp.shape[2])
+        for r in result['routes']:
+            for i, p in enumerate(r.get('pressure_hpa', [])):
+                slp[i] = storm_map.with_storm_core(slp[i], lat, lon, r['points'][i + 1][1], r['points'][i + 1][2], p)
+        np.savez_compressed(Path(args.storm_map).resolve(), issue_seconds=np.int64(stamp), lead_hours=LEADS, latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'))
     for r in result['routes']:
         if 'points' in r:
             last = r['points'][-1]

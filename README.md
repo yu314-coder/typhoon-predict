@@ -8,7 +8,7 @@ An open-source weather-research model that runs on an ordinary home computer. Fr
 
 [![TrackFormer 1.3 pressure map, route and central pressure for Typhoon Sinlaku](docs/trackformer_1_3_sinlaku.gif)](docs/trackformer_1_3_sinlaku.mp4)
 
-[Watch MP4](docs/trackformer_1_3_sinlaku.mp4) · issued 11 April 2026, 00 UTC · one run, no ensemble · one frame per six-hour lead. Sinlaku deepened to 896 hPa. Mean route error over the five days 50 km (NOAA GFS: 216 km); central pressure error 10.7 hPa, with the deepest point forecast at 921 hPa.
+[Watch MP4](docs/trackformer_1_3_sinlaku.mp4) · issued 11 April 2026, 00 UTC · one run, no ensemble · one frame per six-hour lead. Sinlaku deepened to 896 hPa. Mean route error over the five days 50 km (NOAA GFS: 216 km); central pressure error 10.7 hPa, with the deepest point forecast at 921 hPa. The map carries the forecast storm: its minimum is the central pressure of the curve below it, at the forecast position (`predict_storm.py --storm-map`). Position and depth are model output; the shape of the core around the centre is a standard profile.
 
 ### More strong typhoons
 

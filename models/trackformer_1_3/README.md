@@ -105,8 +105,19 @@ longitude, lead and valid-time arrays.
 valid time.
 
 `routes.json`: for each storm, `points` (`[lead hour, latitude, longitude]`, lead 0 is the
-model's own start position), `pressure_hpa` (20 values), `storm_probability`,
-`existence_probability`, and all `detected_lows`.
+model's own start position), `pressure_hpa` (20 values), `wind_1min_kt` and `category`
+(20 values each: the one-minute wind that goes with each central pressure and its class, `TD`
+below 34 kt, `TS` 34–63, `C1` 64–82, `C2` 83–95, `C3` 96–112, `C4` 113–136, `C5` 137 or more),
+`storm_probability`, `existence_probability`, and all `detected_lows`. The model forecasts
+central pressure, not wind: wind and class are computed from the pressure with the relation in
+`storm_map.py`.
+
+`--storm-map maps.npz` also writes `slp_hpa_with_storms` (20 × 250 × 330, 0–60°N 100–180°E):
+the model's pressure map with every forecast storm drawn in at its forecast position and
+central pressure. The 2.5° map alone cannot hold a typhoon core (a 920 hPa storm shows as about
+990 hPa); with the core drawn in, the map minimum equals `pressure_hpa`. Position and depth are
+model output; the shape of the core around the centre is the standard Holland (1980) profile,
+not model output. The showcase videos use this map.
 
 ## How the parts connect
 
@@ -224,6 +235,7 @@ Other parts, on the validation years 2020–21 (933 issue times): global 10 m wi
 | Path | Content |
 |---|---|
 | `predict.py`, `predict_rain.py`, `predict_storm.py` | the three run scripts |
+| `storm_map.py` | pressure map with the storm core drawn in; one-minute wind and class from central pressure |
 | `model.py`, `inputs.py` | network definitions; conversion of analyses to network inputs |
 | `weights/` | `trackformer-1.3.pt` (maps, ground, route heads, pressure step), `trackformer-1.3-fine-temperature.pt`, `trackformer-1.3-rain.pt` |
 | `constants/constants.npz` | normalisation, land and terrain fields, rain climatology |
