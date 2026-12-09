@@ -230,7 +230,8 @@ def main():
     ap.add_argument('output')
     ap.add_argument('--forecast', help='forecast.npz of predict.py for the same issue time (otherwise the maps are run here)')
     ap.add_argument('--save-forecast', help='also write the maps forecast made here')
-    ap.add_argument('--storm-map', help='also write the Western Pacific pressure maps with every storm core drawn in (0.25 degrees), so the map minimum is the forecast central pressure')
+    ap.add_argument('--storm-map', help='where to write the Western Pacific pressure maps with every storm drawn in (0.25 degrees; default: OUTPUT with the ending .storm_map.npz)')
+    ap.add_argument('--no-storm-map', action='store_true', help='do not write the storm map')
     args = ap.parse_args()
     out = Path(args.output).resolve()
     extra = Path(args.save_forecast).resolve() if args.save_forecast else None
@@ -252,15 +253,21 @@ def main():
         if extra:
             np.savez_compressed(extra, **weather_run.coordinates(stamp), **fields)
     result = infer(stamp, box, an, fixes, const)
-    out.write_text(json.dumps(result, indent=1, allow_nan=False) + '\n')
-    if args.storm_map:
+    # The pressure map that goes with the routes is written with them and checked against them: the 2.5 degree map alone shows storms far too shallow,
+    # and a map and a pressure curve that disagree must never leave this script.
+    if not args.no_storm_map:
         from scipy.ndimage import zoom
+        target = Path(args.storm_map).resolve() if args.storm_map else out.with_suffix('.storm_map.npz')
         slp = np.stack([zoom(a, 10, order=3, grid_mode=False) for a in box[1:, 0] * const['std'][0] + const['mean'][0]])
         lat = np.linspace(60, 0, slp.shape[1]); lon = np.linspace(100, 180, slp.shape[2])
         for r in result['routes']:
             for i, p in enumerate(r.get('pressure_hpa', [])):
                 slp[i] = storm_map.with_storm_core(slp[i], lat, lon, r['points'][i + 1][1], r['points'][i + 1][2], p)
-        np.savez_compressed(Path(args.storm_map).resolve(), issue_seconds=np.int64(stamp), lead_hours=LEADS, latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'))
+        maps = dict(issue_seconds=np.int64(stamp), lead_hours=np.array(LEADS), latitude=lat.astype('f4'), longitude=lon.astype('f4'), slp_hpa_with_storms=slp.astype('f4'))
+        result['storm_map'] = dict(file=target.name, field='slp_hpa_with_storms', check=storm_map.check(result, maps),
+                                   note='Use this map with these routes. slp_hpa of predict.py is the 2.5 degree map without storm cores: a typhoon shows there tens of hPa too shallow.')
+        np.savez_compressed(target, **maps)
+    out.write_text(json.dumps(result, indent=1, allow_nan=False) + '\n')
     for r in result['routes']:
         if 'points' in r:
             last = r['points'][-1]

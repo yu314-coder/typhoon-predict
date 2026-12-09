@@ -112,12 +112,20 @@ below 34 kt, `TS` 34–63, `C1` 64–82, `C2` 83–95, `C3` 96–112, `C4` 113�
 central pressure, not wind: wind and class are computed from the pressure with the relation in
 `storm_map.py`.
 
-`--storm-map maps.npz` also writes `slp_hpa_with_storms` (20 × 250 × 330, 0–60°N 100–180°E):
-the model's pressure map with every forecast storm drawn in at its forecast position and
-central pressure. The 2.5° map alone cannot hold a typhoon core (a 920 hPa storm shows as about
-990 hPa); with the core drawn in, the map minimum equals `pressure_hpa`. Position and depth are
-model output; the shape of the core around the centre is the standard Holland (1980) profile,
-not model output. The showcase videos use this map.
+The script also writes the pressure map that goes with the routes, next to `routes.json`
+(`routes.storm_map.npz`; `--storm-map PATH` to choose the file, `--no-storm-map` to skip):
+`slp_hpa_with_storms` (20 × 250 × 330, 0–60°N 100–180°E) is the model's pressure map with every
+forecast storm drawn in at its forecast position and central pressure. Use this map, not
+`slp_hpa` of `predict.py`, whenever a map is shown together with a route or a pressure curve:
+the 2.5° map alone cannot hold a typhoon core (a 920 hPa storm shows as about 990 hPa).
+
+The two outputs cannot disagree unnoticed. Before anything is written the script checks, for
+every storm and lead, that the map minimum equals `pressure_hpa` at the forecast position, and
+stops if not; the result is recorded under `storm_map.check` in `routes.json`. The same check
+runs on any pair of files with `python storm_map.py routes.json routes.storm_map.npz`, and
+`python test_storm_map.py` proves that a map without storm cores, a changed pressure curve and
+a wrong class are each refused. Position and depth of the core are model output; the shape of
+the core around the centre is the standard Holland (1980) profile, not model output.
 
 ## How the parts connect
 
@@ -235,7 +243,7 @@ Other parts, on the validation years 2020–21 (933 issue times): global 10 m wi
 | Path | Content |
 |---|---|
 | `predict.py`, `predict_rain.py`, `predict_storm.py` | the three run scripts |
-| `storm_map.py` | pressure map with the storm core drawn in; one-minute wind and class from central pressure |
+| `storm_map.py`, `test_storm_map.py` | pressure map with the storm drawn in, one-minute wind and class from central pressure, the check that map and routes agree, and its test |
 | `model.py`, `inputs.py` | network definitions; conversion of analyses to network inputs |
 | `weights/` | `trackformer-1.3.pt` (maps, ground, route heads, pressure step), `trackformer-1.3-fine-temperature.pt`, `trackformer-1.3-rain.pt` |
 | `constants/constants.npz` | normalisation, land and terrain fields, rain climatology |

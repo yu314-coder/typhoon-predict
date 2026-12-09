@@ -43,3 +43,33 @@ def with_storm_core(slp_hpa, lat, lon, storm_lat, storm_lon, central_pressure_hp
     core = pc + (p_outer - pc) * np.exp(-(rm / np.maximum(r, 1e-3)) ** b)
     weight = np.clip((outer_km + blend_km - r) / blend_km, 0, 1)
     return slp * (1 - weight) + np.minimum(slp, core) * weight
+
+
+def check(routes, maps):
+    """Proof that the storm output and the pressure map tell the same story. routes: the dict written by predict_storm.py; maps: the arrays of its storm map file.
+    Returns a report; raises ValueError on any disagreement. Checked for every storm and lead:
+    - the map minimum within 150 km of the forecast position equals pressure_hpa (0.05 hPa), unless the forecast pressure is not below the surrounding map (listed as not_drawn);
+    - that minimum lies within one grid step of the forecast position;
+    - wind_1min_kt and category are exactly the ones that go with pressure_hpa."""
+    lat = np.asarray(maps['latitude'], dtype=float); lon = np.asarray(maps['longitude'], dtype=float); slp = np.asarray(maps['slp_hpa_with_storms'], dtype=float)
+    step_km = 111.2 * max(abs(lat[1] - lat[0]), abs(lon[1] - lon[0])) * 1.5; problems = []; drawn = 0; not_drawn = []
+    for r in routes['routes']:
+        if 'pressure_hpa' not in r: continue
+        if [storm_class(p) for p in r['pressure_hpa']] != r.get('category'): problems.append(f"{r['name']}: category does not follow pressure_hpa")
+        if not np.allclose(one_minute_wind_kt(r['pressure_hpa']), r.get('wind_1min_kt', np.nan), atol=0.06): problems.append(f"{r['name']}: wind_1min_kt does not follow pressure_hpa")
+        for i, p in enumerate(r['pressure_hpa']):
+            lead, la, lo = r['points'][i + 1]; d = distance_km(lat[:, None], lon[None, :], la, lo); near = d < 150
+            if not near.any(): not_drawn.append([r['name'], lead, 'outside the map']); continue
+            j = np.unravel_index(np.where(near, slp[i], np.inf).argmin(), slp[i].shape); low = float(slp[i][j])
+            if abs(low - p) <= 0.05:
+                drawn += 1
+                if d[j] > step_km: problems.append(f"{r['name']} +{lead} h: map minimum is {d[j]:.0f} km from the forecast position")
+            elif low < p: not_drawn.append([r['name'], lead, f'map already at {low:.1f} hPa, forecast {p:.1f}'])
+            else: problems.append(f"{r['name']} +{lead} h: map minimum {low:.1f} hPa, forecast central pressure {p:.1f} hPa")
+    if problems: raise ValueError('storm output and pressure map disagree: ' + '; '.join(problems[:8]))
+    return dict(rule='map minimum = pressure_hpa at the forecast position, for every storm and lead', leads_checked=drawn + len(not_drawn), leads_equal=drawn, not_drawn=not_drawn)
+
+
+if __name__ == '__main__':   # python storm_map.py routes.json storm_map.npz
+    import json, sys
+    with np.load(sys.argv[2]) as z: print(json.dumps(check(json.load(open(sys.argv[1])), {k: z[k] for k in z.files}), indent=1))

@@ -120,6 +120,7 @@ def main():
     fields = run(issue, maps, ground, fine, const, args.device)
     np.savez_compressed(args.output, **coordinates(issue), channels_box=np.array(K20), **fields)
     print(f'wrote {args.output}: ' + ', '.join(f'{k}{list(v.shape)}' for k, v in fields.items()))
+    print('note: slp_hpa is the 2.5 degree map. It cannot hold a typhoon core, so storms show tens of hPa too shallow; for storms use the routes and the storm map of predict_storm.py.')
 
 
 if __name__ == '__main__':
