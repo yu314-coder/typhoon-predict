@@ -2,7 +2,7 @@
 
 An open-source weather-research model that runs on an ordinary home computer. From the current weather alone it forecasts the whole globe at 0.5° every six hours to +120 h: pressure, wind, temperature and rain, and the routes and depth of tropical cyclones in every ocean. The whole model is one weight file and one code file.
 
-**[Model guide: inputs, outputs, how to run, limits](models/trackformer_1_4/README.md)** · [Download release 1.4](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4) · [TrackFormer 1.3 (previous release)](models/trackformer_1_3/RELEASE_1_3.md)
+**[Model guide: inputs, outputs, how to run, limits](models/trackformer_1_4/README.md)** · [Download release 1.4](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4) · [Hugging Face](https://huggingface.co/euler314/trackformer-1.4) · [TrackFormer 1.3 (previous release)](models/trackformer_1_3/RELEASE_1_3.md)
 
 ## Run a forecast
 
@@ -57,7 +57,7 @@ Every input is weather already known at the issue time: NOAA GFS hour-zero files
 
 | Location | Contents |
 | --- | --- |
-| `models/trackformer_1_4/` | TrackFormer 1.4: code and model guide (weights: [release](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4)) |
+| `models/trackformer_1_4/` | TrackFormer 1.4: code and model guide (weights: [release](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4) or [Hugging Face](https://huggingface.co/euler314/trackformer-1.4)) |
 | `models/trackformer_1_3/` | TrackFormer 1.3 (previous release): [release page](models/trackformer_1_3/RELEASE_1_3.md), run scripts, weights, example inputs |
 | `models/trackformer_1_2_field/` | TrackFormer 1.2: [release page](models/trackformer_1_2_field/RELEASE_1_2.md), inference code and pressure-map tools |
 | `release_tools/` | Scripts of the automatic TrackFormer 1.2 forecast workflows |

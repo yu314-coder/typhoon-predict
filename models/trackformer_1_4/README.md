@@ -145,7 +145,7 @@ What this shows:
 | `trackformer_1_4.py` | all code: networks, NOAA reader, forecast, command line |
 | `trackformer-1.4.pt` | all weights and constants; SHA-256 `dbc2fb7d67d32123ff6cf7660657bdf497fe676999cf2020a82b2e6d0480d0ac` |
 
-The weight file is in the
+The weight file is on [Hugging Face](https://huggingface.co/euler314/trackformer-1.4) and in the
 [GitHub release](https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4); it
 holds plain tensors and loads with `torch.load(..., weights_only=True)`.
 
