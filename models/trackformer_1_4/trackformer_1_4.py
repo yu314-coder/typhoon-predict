@@ -31,8 +31,8 @@ HOURS6, DAY, YEAR = 21600, 86400, 31556952
 STEPS = 20
 WEIGHTS = 'trackformer-1.4.pt'
 WEIGHTS_URLS = (
-    'https://huggingface.co/euler314/trackformer-1.4/resolve/main/trackformer-1.4.pt',
     'https://github.com/yu314-coder/typhoon-predict/releases/download/trackformer-1.4/trackformer-1.4.pt',
+    'https://huggingface.co/euler314/trackformer-1.4/resolve/main/trackformer-1.4.pt',
 )
 WEIGHTS_SHA256 = 'dbc2fb7d67d32123ff6cf7660657bdf497fe676999cf2020a82b2e6d0480d0ac'
 
