@@ -1,0 +1,1 @@
+{"version":1,"model":"TrackFormer 1.4","issue":1798243200,"leads":[0,24,48,72,96,120],"rows":361,"cols":720,"pressure":"p-2859f6fb2cc1ee20.bin","sha256":"2859f6fb2cc1ee20c5e2adfd887c98132c9870e02c4294bade6716d168274695","storms":[],"note":"Whole-globe 0.5 degree pressure map and cyclone routes in 24-hour steps. Made from current and past analyses only."}
